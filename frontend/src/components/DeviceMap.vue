@@ -1,1062 +1,787 @@
 <template>
-	<div class="device-map">
-		<div ref="mapContainer" class="map-container" :style="`height: ${height}px; width: 100%;`"></div>
+  <div class="device-map">
+    <div ref="mapContainer" class="map-container" :style="`height: ${height}px; width: 100%;`">
+      <!-- Map will be rendered here -->
+    </div>
 
-		<!-- Map Controls -->
-		<div class="map-controls mt-2 d-flex align-center justify-space-between">
-			<div class="d-flex align-center ga-2">
-				<v-btn icon="mdi-plus" size="small" variant="text" @click="zoomIn" title="Zoom In"></v-btn>
-				<v-btn icon="mdi-minus" size="small" variant="text" @click="zoomOut" title="Zoom Out"></v-btn>
-				<v-btn icon="mdi-fit-to-screen" size="small" variant="text" @click="resetZoom" title="Reset View"></v-btn>
-			</div>
-			<div class="d-flex align-center ga-2">
-				<v-switch v-model="showLabels" density="compact" label="Labels" hide-details></v-switch>
-				<v-switch v-model="showGrid" density="compact" label="Grid" hide-details></v-switch>
-			</div>
-		</div>
+    <!-- Map Controls -->
+    <div v-if="showControls" class="map-controls mt-2 d-flex align-center justify-space-between">
+      <div class="d-flex align-center ga-2">
+        <v-btn
+          icon="mdi-plus"
+          size="small"
+          title="Zoom In"
+          variant="text"
+          @click="zoomIn"
+        />
+        <v-btn
+          icon="mdi-minus"
+          size="small"
+          title="Zoom Out"
+          variant="text"
+          @click="zoomOut"
+        />
+        <v-btn
+          icon="mdi-fit-to-screen"
+          size="small"
+          title="Reset View"
+          variant="text"
+          @click="resetZoom"
+        />
+        <v-btn
+          icon="mdi-crosshairs-gps"
+          size="small"
+          title="Center on Devices"
+          variant="text"
+          @click="centerOnDevices"
+        />
+      </div>
+      <div class="d-flex align-center ga-2">
+        <v-select
+          v-model="mapStyle"
+          density="compact"
+          hide-details
+          :items="mapStyleOptions"
+          style="width: 140px;"
+          variant="outlined"
+        />
+        <v-switch v-model="showLabels" density="compact" hide-details label="Labels" />
+        <v-switch v-model="showHeatmap" density="compact" hide-details label="Heatmap" />
+      </div>
+    </div>
 
-		<!-- Map Legend -->
-		<div class="map-legend mt-3 pa-3">
-			<div class="text-subtitle-2 font-weight-bold mb-2">Device Status</div>
-			<div class="d-flex align-center flex-wrap gap-3">
-				<div class="d-flex align-center">
-					<div class="legend-marker online"></div>
-					<span class="text-caption ml-2">Online ({{ onlineDevices.length }})</span>
-				</div>
-				<div class="d-flex align-center">
-					<div class="legend-marker offline"></div>
-					<span class="text-caption ml-2">Offline ({{ offlineDevices.length }})</span>
-				</div>
-				<div class="d-flex align-center">
-					<div class="legend-marker selected"></div>
-					<span class="text-caption ml-2">Selected</span>
-				</div>
-			</div>
-		</div>
+    <!-- Map Legend -->
+    <div v-if="showControls" class="map-legend mt-3 pa-3">
+      <div class="text-subtitle-2 font-weight-bold mb-2">Device Status</div>
+      <div class="d-flex align-center flex-wrap gap-3">
+        <div class="d-flex align-center">
+          <div class="legend-marker online" />
+          <span class="text-caption ml-2">Online ({{ onlineDevices.length }})</span>
+        </div>
+        <div class="d-flex align-center">
+          <div class="legend-marker offline" />
+          <span class="text-caption ml-2">Offline ({{ offlineDevices.length }})</span>
+        </div>
+        <div class="d-flex align-center">
+          <div class="legend-marker selected" />
+          <span class="text-caption ml-2">Selected</span>
+        </div>
+        <div v-if="showHeatmap" class="d-flex align-center">
+          <div class="legend-heatmap" />
+          <span class="text-caption ml-2">AQI Heatmap</span>
+        </div>
+      </div>
+    </div>
 
-		<!-- Device List -->
-		<v-divider class="my-3"></v-divider>
-		<div class="device-list">
-			<div class="text-subtitle-2 font-weight-bold mb-2">Device Quick Access</div>
-			<v-row dense>
-				<v-col cols="12" v-for="device in devices" :key="device.id">
-					<v-card :variant="selectedDevice === device.id ? 'elevated' : 'outlined'"
-						:color="selectedDevice === device.id ? 'primary' : 'default'" 
-						class="device-card" @click="selectDevice(device.id)">
-						<v-card-text class="pa-2">
-							<div class="d-flex align-center w-100">
-								<v-avatar :color="device.status === 'online' ? 'success' : 'error'" size="12" class="mr-2">
-									<v-icon :icon="device.status === 'online' ? 'mdi-wifi' : 'mdi-wifi-off'" size="8"></v-icon>
-								</v-avatar>
-								<div class="flex-grow-1">
-									<div class="text-caption font-weight-bold">{{ device.name }}</div>
-									<div class="text-caption text-medium-emphasis">{{ device.location.name }}</div>
-									<div class="text-caption text-medium-emphasis">
-										{{ device.location.coordinates.lat.toFixed(4) }}, {{ device.location.coordinates.lng.toFixed(4) }}
-									</div>
-								</div>
-								<div class="text-right">
-									<div class="text-caption font-weight-bold">{{ device.batteryLevel }}%</div>
-									<v-progress-linear 
-										:model-value="device.batteryLevel" 
-										:color="getBatteryColor(device.batteryLevel)"
-										height="4" 
-										rounded 
-										class="mt-1"
-										style="width: 40px;">
-									</v-progress-linear>
-								</div>
-							</div>
-						</v-card-text>
-					</v-card>
-				</v-col>
-			</v-row>
-		</div>
+    <!-- Device List (for mobile/small screens) -->
+    <div v-if="showControls && $vuetify.display.smAndDown" class="device-list mt-3">
+      <v-expansion-panels variant="accordion">
+        <v-expansion-panel title="Device List">
+          <v-expansion-panel-text>
+            <v-row>
+              <v-col v-for="device in props.devices" :key="device.id" cols="12">
+                <v-card
+                  class="device-card"
+                  :class="{ 'selected': device.id === props.selectedDevice }"
+                  variant="outlined"
+                  @click="selectDevice(device.id)"
+                >
+                  <v-card-text class="pa-3">
+                    <div class="d-flex align-center">
+                      <v-avatar class="mr-3" :color="device.status === 'online' ? 'success' : 'error'" size="24">
+                        <v-icon :icon="device.status === 'online' ? 'mdi-wifi' : 'mdi-wifi-off'" size="12" />
+                      </v-avatar>
+                      <div class="flex-grow-1">
+                        <div class="text-caption font-weight-bold">{{ device.name }}</div>
+                        <div class="text-caption text-medium-emphasis">{{ device.location.name }}</div>
+                        <div class="text-caption text-medium-emphasis">
+                          {{ device.location.coordinates.lat.toFixed(4) }},
+                          {{ device.location.coordinates.lng.toFixed(4) }}
+                        </div>
+                      </div>
+                      <div class="text-right">
+                        <div class="text-caption font-weight-bold">{{ device.batteryLevel }}%</div>
+                        <v-progress-linear
+                          class="mt-1"
+                          :color="getBatteryColor(device.batteryLevel)"
+                          height="4"
+                          :model-value="device.batteryLevel"
+                          rounded
+                          style="width: 40px;"
+                        />
+                      </div>
+                    </div>
+                  </v-card-text>
+                </v-card>
+              </v-col>
+            </v-row>
+          </v-expansion-panel-text>
+        </v-expansion-panel>
+      </v-expansion-panels>
+    </div>
 
-		<!-- Device Details Modal -->
-		<v-dialog v-model="showDeviceDetails" max-width="500">
-			<v-card v-if="selectedDeviceData">
-				<v-card-title class="d-flex align-center justify-space-between">
-					<span>{{ selectedDeviceData.name }}</span>
-					<v-btn icon="mdi-close" variant="text" @click="showDeviceDetails = false"></v-btn>
-				</v-card-title>
-				<v-divider></v-divider>
-				<v-card-text class="pa-4">
-					<v-row>
-						<v-col cols="12" md="6">
-							<div class="text-subtitle-2 font-weight-bold mb-2">Device Information</div>
-							<v-list density="compact">
-								<v-list-item>
-									<v-list-item-title>Device ID</v-list-item-title>
-									<v-list-item-subtitle>{{ selectedDeviceData.id }}</v-list-item-subtitle>
-								</v-list-item>
-								<v-list-item>
-									<v-list-item-title>Location</v-list-item-title>
-									<v-list-item-subtitle>{{ selectedDeviceData.location.name }}</v-list-item-subtitle>
-								</v-list-item>
-								<v-list-item>
-									<v-list-item-title>Coordinates</v-list-item-title>
-									<v-list-item-subtitle>
-										{{ selectedDeviceData.location.coordinates.lat.toFixed(6) }}, 
-										{{ selectedDeviceData.location.coordinates.lng.toFixed(6) }}
-									</v-list-item-subtitle>
-								</v-list-item>
-								<v-list-item>
-									<v-list-item-title>Status</v-list-item-title>
-									<template v-slot:subtitle>
-										<v-chip :color="selectedDeviceData.status === 'online' ? 'success' : 'error'" size="small">
-											{{ selectedDeviceData.status }}
-										</v-chip>
-									</template>
-								</v-list-item>
-								<v-list-item>
-									<v-list-item-title>Battery Level</v-list-item-title>
-									<v-list-item-subtitle>{{ selectedDeviceData.batteryLevel }}%</v-list-item-subtitle>
-								</v-list-item>
-							</v-list>
-						</v-col>
-						<v-col cols="12" md="6" v-if="getDeviceSensorData(selectedDeviceData.id)">
-							<div class="text-subtitle-2 font-weight-bold mb-2">Latest Readings</div>
-							<v-list density="compact">
-								<v-list-item>
-									<v-list-item-title>Air Quality Index</v-list-item-title>
-									<v-list-item-subtitle>
-										<v-chip :color="getAQIColor(getDeviceSensorData(selectedDeviceData.id).measurements.aqi)" size="small">
-											{{ Math.round(getDeviceSensorData(selectedDeviceData.id).measurements.aqi) }}
-										</v-chip>
-									</v-list-item-subtitle>
-								</v-list-item>
-								<v-list-item>
-									<v-list-item-title>PM2.5</v-list-item-title>
-									<v-list-item-subtitle>{{ Math.round(getDeviceSensorData(selectedDeviceData.id).measurements.pm25) }} μg/m³</v-list-item-subtitle>
-								</v-list-item>
-								<v-list-item>
-									<v-list-item-title>Temperature</v-list-item-title>
-									<v-list-item-subtitle>{{ Math.round(getDeviceSensorData(selectedDeviceData.id).measurements.temperature) }}°C</v-list-item-subtitle>
-								</v-list-item>
-								<v-list-item>
-									<v-list-item-title>Humidity</v-list-item-title>
-									<v-list-item-subtitle>{{ Math.round(getDeviceSensorData(selectedDeviceData.id).measurements.humidity) }}%</v-list-item-subtitle>
-								</v-list-item>
-							</v-list>
-						</v-col>
-					</v-row>
-				</v-card-text>
-			</v-card>
-		</v-dialog>
-	</div>
+    <!-- Device Details Modal -->
+    <v-dialog v-model="showDeviceDetails" max-width="600" persistent>
+      <v-card v-if="selectedDeviceData">
+        <v-card-title class="d-flex align-center justify-space-between">
+          <div class="d-flex align-center">
+            <v-avatar class="mr-3" :color="selectedDeviceData.status === 'online' ? 'success' : 'error'">
+              <v-icon :icon="selectedDeviceData.status === 'online' ? 'mdi-wifi' : 'mdi-wifi-off'" />
+            </v-avatar>
+            <div>
+              <div class="text-h6">{{ selectedDeviceData.name }}</div>
+              <div class="text-subtitle-2 text-medium-emphasis">{{ selectedDeviceData.location.name }}</div>
+            </div>
+          </div>
+          <v-btn icon="mdi-close" variant="text" @click="showDeviceDetails = false" />
+        </v-card-title>
+
+        <v-divider />
+
+        <v-card-text class="pa-6">
+          <v-row>
+            <v-col cols="12" md="6">
+              <div class="text-subtitle-2 font-weight-bold mb-3">Device Information</div>
+              <v-list density="compact">
+                <v-list-item>
+                  <v-list-item-title>Device ID</v-list-item-title>
+                  <v-list-item-subtitle>{{ selectedDeviceData.id }}</v-list-item-subtitle>
+                </v-list-item>
+                <v-list-item>
+                  <v-list-item-title>Type</v-list-item-title>
+                  <v-list-item-subtitle>{{ selectedDeviceData.type }}</v-list-item-subtitle>
+                </v-list-item>
+                <v-list-item>
+                  <v-list-item-title>Coordinates</v-list-item-title>
+                  <v-list-item-subtitle>
+                    {{ selectedDeviceData.location.coordinates.lat.toFixed(6) }},
+                    {{ selectedDeviceData.location.coordinates.lng.toFixed(6) }}
+                  </v-list-item-subtitle>
+                </v-list-item>
+                <v-list-item>
+                  <v-list-item-title>Status</v-list-item-title>
+                  <v-list-item-subtitle>
+                    <v-chip :color="selectedDeviceData.status === 'online' ? 'success' : 'error'" size="small">
+                      {{ selectedDeviceData.status }}
+                    </v-chip>
+                  </v-list-item-subtitle>
+                </v-list-item>
+                <v-list-item>
+                  <v-list-item-title>Battery Level</v-list-item-title>
+                  <v-list-item-subtitle>
+                    <div class="d-flex align-center">
+                      <v-progress-linear
+                        class="mr-2"
+                        :color="getBatteryColor(selectedDeviceData.batteryLevel)"
+                        height="8"
+                        :model-value="selectedDeviceData.batteryLevel"
+                        rounded
+                        style="width: 60px;"
+                      />
+                      <span>{{ selectedDeviceData.batteryLevel }}%</span>
+                    </div>
+                  </v-list-item-subtitle>
+                </v-list-item>
+                <v-list-item>
+                  <v-list-item-title>Last Seen</v-list-item-title>
+                  <v-list-item-subtitle>{{ formatDateTime(selectedDeviceData.lastSeen) }}</v-list-item-subtitle>
+                </v-list-item>
+              </v-list>
+            </v-col>
+            <v-col cols="12" md="6">
+              <div class="text-subtitle-2 font-weight-bold mb-3">Sensor Data</div>
+              <div v-if="getDeviceSensorData(selectedDeviceData.id)">
+                <v-list density="compact">
+                  <v-list-item>
+                    <v-list-item-title>Air Quality Index</v-list-item-title>
+                    <v-list-item-subtitle>
+                      <v-chip
+                        :color="getAQIColor(getDeviceSensorData(selectedDeviceData.id)?.measurements.aqi || 0)"
+                        size="small"
+                      >
+                        {{ Math.round(getDeviceSensorData(selectedDeviceData.id)?.measurements.aqi || 0) }}
+                      </v-chip>
+                    </v-list-item-subtitle>
+                  </v-list-item>
+                  <v-list-item>
+                    <v-list-item-title>PM2.5</v-list-item-title>
+                    <v-list-item-subtitle>{{ Math.round(getDeviceSensorData(selectedDeviceData.id)?.measurements.pm25 || 0) }}
+                      μg/m³</v-list-item-subtitle>
+                  </v-list-item>
+                  <v-list-item>
+                    <v-list-item-title>Temperature</v-list-item-title>
+                    <v-list-item-subtitle>{{ Math.round(getDeviceSensorData(selectedDeviceData.id)?.measurements.temperature || 0) }}°C</v-list-item-subtitle>
+                  </v-list-item>
+                  <v-list-item>
+                    <v-list-item-title>Humidity</v-list-item-title>
+                    <v-list-item-subtitle>{{ Math.round(getDeviceSensorData(selectedDeviceData.id)?.measurements.humidity || 0) }}%</v-list-item-subtitle>
+                  </v-list-item>
+                  <v-list-item>
+                    <v-list-item-title>CO₂</v-list-item-title>
+                    <v-list-item-subtitle>{{ Math.round(getDeviceSensorData(selectedDeviceData.id)?.measurements.co2 || 0) }}
+                      ppm</v-list-item-subtitle>
+                  </v-list-item>
+                </v-list>
+              </div>
+              <div v-else class="text-caption text-medium-emphasis">
+                No sensor data available
+              </div>
+            </v-col>
+          </v-row>
+
+          <!-- Satellite View -->
+          <v-divider class="my-4" />
+          <div class="text-subtitle-2 font-weight-bold mb-2">Satellite View</div>
+          <div
+            ref="satelliteContainer"
+            class="satellite-view"
+            style="height: 250px; width: 100%; border-radius: 8px; overflow: hidden;"
+          >
+            <!-- Satellite view will be rendered here -->
+          </div>
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer />
+          <v-btn variant="text" @click="showDeviceDetails = false">Close</v-btn>
+          <v-btn color="primary" variant="elevated" @click="focusOnDevice">Focus on Map</v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+  </div>
 </template>
 
 <script lang="ts" setup>
-	import * as d3 from 'd3'
-	import { computed, nextTick, onMounted, ref, watch } from 'vue'
-	import { useAppStore } from '~/stores/app'
+  import * as L from 'leaflet'
+  import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+  import { useAppStore } from '@/stores/app'
+  import { formatDateTime } from '@/utils'
+  import 'leaflet/dist/leaflet.css'
 
-	interface Device {
-		id: string
-		name: string
-		location: {
-			name: string
-			coordinates: { lat: number; lng: number }
-		}
-		status: 'online' | 'offline'
-		batteryLevel: number
-	}
+  interface Device {
+    id: string
+    name: string
+    location: {
+      name: string
+      coordinates: { lat: number, lng: number }
+    }
+    status: 'online' | 'offline'
+    batteryLevel: number
+    lastSeen: string
+    type: string
+  }
 
-	interface Props {
-		devices: Device[]
-		selectedDevice: string
-		height?: number
-		showControls?: boolean
-	}
+  interface Props {
+    devices: Device[]
+    selectedDevice?: string
+    height?: number
+    showControls?: boolean
+  }
 
-	interface Emits {
-		(e: 'device-selected', deviceId: string): void
-		(e: 'device-details', device: Device): void
-	}
+  interface Emits {
+    (e: 'device-selected', deviceId: string): void
+    (e: 'device-details', device: Device): void
+  }
 
-	const props = withDefaults(defineProps<Props>(), {
-		height: 300,
-		showControls: true
-	})
-	const emit = defineEmits<Emits>()
-	const appStore = useAppStore()
+  const props = withDefaults(defineProps<Props>(), {
+    height: 400,
+    showControls: true,
+  })
+  const emit = defineEmits<Emits>()
+  const appStore = useAppStore()
 
-	const mapContainer = ref<HTMLElement>()
-	const showLabels = ref(true)
-	const showGrid = ref(false)
-	const showDeviceDetails = ref(false)
-	const selectedDeviceData = ref<Device | null>(null)
+  const mapContainer = ref<HTMLElement>()
+  const satelliteContainer = ref<HTMLElement>()
+  const showLabels = ref(true)
+  const showHeatmap = ref(false)
+  const showDeviceDetails = ref(false)
+  const selectedDeviceData = ref<Device | null>(null)
+  const mapStyle = ref('satellite')
 
-	// SVG and map elements
-	let svg: d3.Selection<SVGGElement, unknown, null, undefined>
-	let projection: d3.GeoProjection
-	let zoom: d3.ZoomBehavior<SVGSVGElement, unknown>
-	let worldMap: any
-	
-	// Computed properties
-	const onlineDevices = computed(() => props.devices.filter(d => d.status === 'online'))
-	const offlineDevices = computed(() => props.devices.filter(d => d.status === 'offline'))
+  // Map style options
+  const mapStyleOptions = [
+    { title: 'Satellite', value: 'satellite' },
+    { title: 'Street', value: 'street' },
+    { title: 'Terrain', value: 'terrain' },
+    { title: 'Hybrid', value: 'hybrid' },
+  ]
 
-	const initMap = async () => {
-		if (!mapContainer.value || props.devices.length === 0) return
+  // Leaflet map instance and API key
+  let map: any = null
+  let deviceMarkers: any[] = []
+  let heatmapLayer: any = null
+  let satelliteMap: any = null
 
-		const container = d3.select(mapContainer.value)
-		container.selectAll("*").remove()
+  // Computed properties
+  const onlineDevices = computed(() => props.devices.filter(d => d.status === 'online'))
+  const offlineDevices = computed(() => props.devices.filter(d => d.status === 'offline'))
 
-		const containerRect = mapContainer.value.getBoundingClientRect()
-		const width = containerRect.width || 800
-		const height = props.height || 300
+  // Initialize map using Leaflet with real world tiles
+  const initMap = async () => {
+    if (!mapContainer.value) return
 
-		// Create projection - using Natural Earth for better world visualization
-		projection = d3.geoNaturalEarth1()
-			.scale(width / 6.5)
-			.translate([width / 2, height / 2])
+    // Dynamically import Leaflet
+    const L = await import('leaflet')
+    await import('leaflet/dist/leaflet.css')
 
-		const path = d3.geoPath().projection(projection)
+    // Clear existing map
+    if (map) {
+      map.remove()
+    }
 
-		const svgContainer = container
-			.append("svg")
-			.attr("width", width)
-			.attr("height", height)
-			.style("background", "linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%)")
-			.style("border-radius", "8px")
+    // Create map instance
+    map = L.map(mapContainer.value, {
+      zoomControl: false,
+      attributionControl: true,
+    }).setView([40.7128, -74.006], 2) // Default to NYC coordinates
 
-		svg = svgContainer.append("g")
+    // Add tile layers based on map style
+    addTileLayer(L)
 
-		// Add zoom behavior
-		zoom = d3.zoom<SVGSVGElement, unknown>()
-			.scaleExtent([0.5, 8])
-			.on('zoom', (event) => {
-				svg.attr('transform', event.transform)
-			})
+    // Add device markers
+    addDeviceMarkers(L)
 
-		svgContainer.call(zoom)
+    // Add heatmap if enabled
+    if (showHeatmap.value) {
+      addHeatmapLayer(L)
+    }
 
-		// Load and render world map
-		try {
-			// Using a simple world topology - you can replace with more detailed data
-			await loadWorldMap(path)
-		} catch (error) {
-			console.warn('Could not load world map, using fallback')
-			createFallbackMap(width, height)
-		}
+    // Fit map to show all devices
+    centerOnDevices()
+  }
 
-		// Add grid if enabled
-		if (showGrid.value) {
-			addGridBackground(width, height)
-		}
+  const addTileLayer = (L: any) => {
+    let tileUrl = ''
+    let attribution = ''
 
-		// Add device markers
-		addDeviceMarkers()
-	}
+    switch (mapStyle.value) {
+      case 'satellite': {
+        // Google Satellite
+        tileUrl = 'https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}'
+        attribution = '&copy; Google'
+        break
+      }
+      case 'hybrid': {
+        // Google Hybrid
+        tileUrl = 'https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}'
+        attribution = '&copy; Google'
+        break
+      }
+      case 'terrain': {
+        // Google Terrain
+        tileUrl = 'https://mt1.google.com/vt/lyrs=p&x={x}&y={y}&z={z}'
+        attribution = '&copy; Google'
+        break
+      }
+      default: {
+        // OpenStreetMap
+        tileUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
+        attribution = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      }
+    }
 
-	const loadWorldMap = async (path: d3.GeoPath) => {
-		// Simple world boundaries - you can replace with topojson for more detail
-		const worldGeoJSON = {
-			type: "FeatureCollection",
-			features: [
-				{
-					type: "Feature",
-					properties: { name: "World" },
-					geometry: {
-						type: "Polygon",
-						coordinates: [[
-							[-180, -90], [180, -90], [180, 90], [-180, 90], [-180, -90]
-						]]
-					}
-				}
-			]
-		}
+    L.tileLayer(tileUrl, {
+      attribution,
+      maxZoom: 18,
+      subdomains: ['a', 'b', 'c'],
+    }).addTo(map)
+  }
 
-		// Add continents as simple shapes for visual reference
-		const continents = [
-			// North America
-			{ name: "North America", coords: [[-130, 20], [-60, 20], [-60, 70], [-130, 70], [-130, 20]] },
-			// Europe
-			{ name: "Europe", coords: [[-10, 35], [40, 35], [40, 70], [-10, 70], [-10, 35]] },
-			// Asia
-			{ name: "Asia", coords: [[40, 10], [180, 10], [180, 70], [40, 70], [40, 10]] },
-			// Africa
-			{ name: "Africa", coords: [[-20, -35], [50, -35], [50, 35], [-20, 35], [-20, -35]] },
-			// South America
-			{ name: "South America", coords: [[-80, -55], [-35, -55], [-35, 15], [-80, 15], [-80, -55]] },
-			// Australia
-			{ name: "Australia", coords: [[110, -45], [155, -45], [155, -10], [110, -10], [110, -45]] }
-		]
+  const addDeviceMarkers = (L: any) => {
+    // Clear existing markers
+    for (const marker of deviceMarkers) map.removeLayer(marker)
+    deviceMarkers = []
 
-		svg.selectAll(".continent")
-			.data(continents)
-			.enter()
-			.append("path")
-			.attr("class", "continent")
-			.attr("d", d => {
-				const coordinates = d.coords.map(coord => projection(coord as [number, number]))
-				return "M" + coordinates.join("L") + "Z"
-			})
-			.style("fill", "#f5f5f5")
-			.style("stroke", "#ddd")
-			.style("stroke-width", 1)
-			.style("opacity", 0.7)
-	}
+    for (const device of props.devices) {
+      const isSelected = device.id === props.selectedDevice
+      const isOnline = device.status === 'online'
 
-	const createFallbackMap = (width: number, height: number) => {
-		// Create a simple grid-based fallback map
-		svg.append("rect")
-			.attr("width", width)
-			.attr("height", height)
-			.style("fill", "#f8f9fa")
-			.style("stroke", "#dee2e6")
-			.style("stroke-width", 1)
-	}
-
-	const addGridBackground = (width: number, height: number) => {
-		const gridSize = 30
-
-		// Vertical lines
-		for (let x = 0; x <= width; x += gridSize) {
-			svg.append("line")
-				.attr("x1", x)
-				.attr("y1", 0)
-				.attr("x2", x)
-				.attr("y2", height)
-				.style("stroke", "#e0e0e0")
-				.style("stroke-width", 0.5)
-				.style("opacity", 0.5)
-		}
-
-		// Horizontal lines
-		for (let y = 0; y <= height; y += gridSize) {
-			svg.append("line")
-				.attr("x1", 0)
-				.attr("y1", y)
-				.attr("x2", width)
-				.attr("y2", y)
-				.style("stroke", "#e0e0e0")
-				.style("stroke-width", 0.5)
-				.style("opacity", 0.5)
-		}
-	}
-
-	const addDeviceMarkers = () => {
-		if (!svg || !projection) return
-
-		// Remove existing markers
-		svg.selectAll(".device-marker").remove()
-
-		const markers = svg.selectAll(".device-marker")
-			.data(props.devices, (d: any) => d.id)
-
-		const markerEnter = markers.enter()
-			.append("g")
-			.attr("class", "device-marker")
-			.style("cursor", "pointer")
-			.on("click", (_event, d) => {
-				selectDevice(d.id)
-				showDeviceDetailsModal(d)
-			})
-			.on("mouseover", function(_event, d) {
-				showTooltip(d, _event)
-				d3.select(this).select(".marker-outer")
-					.transition()
-					.duration(200)
-					.attr("r", 16)
-			})
-			.on("mousemove", function(event) {
-				updateTooltipPosition(event)
-			})
-			.on("mouseout", function() {
-				hideTooltip()
-				d3.select(this).select(".marker-outer")
-					.transition()
-					.duration(200)
-					.attr("r", 12)
-			})
-
-		// Add marker elements
-		const markerGroups = markerEnter
-
-		// Outer ring with glow effect
-		markerGroups.append("circle")
-			.attr("class", "marker-outer")
-			.attr("r", 0)
-			.style("stroke-width", 3)
-			.style("fill", "white")
-			.style("filter", "drop-shadow(0 4px 8px rgba(0,0,0,0.3))")
-			.transition()
-			.duration(500)
-			.delay((_d, i) => i * 100)
-			.attr("r", 12)
-
-		// Inner circle with status color
-		markerGroups.append("circle")
-			.attr("class", "marker-inner")
-			.attr("r", 0)
-			.style("stroke-width", 2)
-			.style("stroke", "white")
-			.transition()
-			.duration(500)
-			.delay((_d, i) => i * 100)
-			.attr("r", 8)
-
-		// Device icon
-		markerGroups.append("text")
-			.attr("class", "marker-icon")
-			.attr("text-anchor", "middle")
-			.attr("dominant-baseline", "middle")
-			.style("font-family", "Material Design Icons")
-			.style("font-size", "12px")
-			.style("fill", "white")
-			.style("pointer-events", "none")
-			.text("󰤨") // mdi-wifi icon
-			.style("opacity", 0)
-			.transition()
-			.duration(500)
-			.delay((_d, i) => i * 100 + 300)
-			.style("opacity", 1)
-
-		// Device labels (if enabled)
-		if (showLabels.value) {
-			const labelGroup = markerGroups.append("g")
-				.attr("class", "marker-label-group")
-				.attr("transform", "translate(0, 25)")
-				.style("opacity", 0)
-
-			labelGroup.append("rect")
-				.attr("class", "label-background")
-				.attr("rx", 6)
-				.attr("ry", 6)
-				.style("fill", "rgba(0, 0, 0, 0.8)")
-				.style("stroke", "white")
-				.style("stroke-width", 1)
-
-			labelGroup.append("text")
-				.attr("class", "marker-label")
-				.attr("text-anchor", "middle")
-				.attr("y", 0)
-				.attr("dy", "0.35em")
-				.style("font-size", "10px")
-				.style("font-weight", "bold")
-				.style("fill", "white")
-				.style("pointer-events", "none")
-				.text(d => d.name.split(' ')[0])
-
-			// Adjust label background size
-			labelGroup.each(function() {
-				const text = d3.select(this).select('.marker-label')
-				const bbox = (text.node() as SVGTextElement)?.getBBox()
-				if (bbox) {
-					d3.select(this).select('.label-background')
-						.attr('x', bbox.x - 4)
-						.attr('y', bbox.y - 2)
-						.attr('width', bbox.width + 8)
-						.attr('height', bbox.height + 4)
-				}
-			})
-
-			labelGroup
-				.transition()
-				.duration(500)
-				.delay((_d, i) => i * 100 + 400)
-				.style("opacity", 1)
-		}
-
-		// Position all markers
-		const allMarkers = markerGroups.merge(markers as any)
-		
-		allMarkers
-			.transition()
-			.duration(750)
-			.attr("transform", d => {
-				const coords = projection([d.location.coordinates.lng, d.location.coordinates.lat])
-				return coords ? `translate(${coords[0]}, ${coords[1]})` : "translate(0,0)"
-			})
-
-		// Update marker colors
-		updateMarkerStyles()
-
-		// Remove old markers
-		markers.exit()
-			.transition()
-			.duration(300)
-			.style("opacity", 0)
-			.attr("transform", "scale(0)")
-			.remove()
-	}
-
-	const updateMarkerStyles = () => {
-		if (!svg) return
-
-		svg.selectAll(".marker-outer")
-			.transition()
-			.duration(300)
-			.style("stroke", d => {
-				if (d.id === props.selectedDevice) return "#1976d2"
-				return d.status === 'online' ? "#4caf50" : "#f44336"
-			})
-
-		svg.selectAll(".marker-inner")
-			.transition()
-			.duration(300)
-			.style("fill", d => {
-				if (d.id === props.selectedDevice) return "#1976d2"
-				return d.status === 'online' ? "#4caf50" : "#f44336"
-			})
-
-		// Add pulse animation for selected device
-		svg.selectAll(".marker-outer")
-			.classed("pulse", d => d.id === props.selectedDevice)
-	}
-
-	const showTooltip = (device: Device, event: any) => {
-		const sensorData = getDeviceSensorData(device.id)
-		
-		const tooltip = d3.select("body").append("div")
-			.attr("class", "map-tooltip")
-			.style("position", "absolute")
-			.style("background", "rgba(0, 0, 0, 0.9)")
-			.style("color", "white")
-			.style("padding", "12px")
-			.style("border-radius", "8px")
-			.style("font-size", "12px")
-			.style("pointer-events", "none")
-			.style("z-index", "1000")
-			.style("max-width", "200px")
-			.style("box-shadow", "0 4px 12px rgba(0,0,0,0.3)")
-			.style("opacity", "0")
-
-		const content = `
-			<div style="font-weight: bold; margin-bottom: 4px;">${device.name}</div>
-			<div style="margin-bottom: 2px;">📍 ${device.location.name}</div>
-			<div style="margin-bottom: 2px;">🔋 ${device.batteryLevel}%</div>
-			<div style="margin-bottom: 2px;">📡 ${device.status}</div>
-			${sensorData ? `
-				<div style="border-top: 1px solid #333; margin-top: 6px; padding-top: 6px;">
-					<div>AQI: ${Math.round(sensorData.measurements.aqi)}</div>
-					<div>PM2.5: ${Math.round(sensorData.measurements.pm25)} μg/m³</div>
-					<div>Temp: ${Math.round(sensorData.measurements.temperature)}°C</div>
+      // Create custom icon
+      const iconHtml = `
+				<div class="custom-marker ${isSelected ? 'selected' : ''} ${isOnline ? 'online' : 'offline'}">
+					<div class="marker-pulse ${isOnline ? 'pulse-animation' : ''}"></div>
+					<div class="marker-icon">
+						<i class="mdi ${isOnline ? 'mdi-wifi' : 'mdi-wifi-off'}"></i>
+					</div>
+					${showLabels.value ? `<div class="marker-label">${device.name}</div>` : ''}
 				</div>
-			` : ''}
-		`
+			`
 
-		tooltip.html(content)
-			.transition()
-			.duration(200)
-			.style("opacity", "1")
+      const customIcon = L.divIcon({
+        html: iconHtml,
+        className: 'custom-marker-container',
+        iconSize: [30, 30],
+        iconAnchor: [15, 15],
+        popupAnchor: [0, -15],
+      })
 
-		updateTooltipPosition(event)
-	}
+      const marker = L.marker([device.location.coordinates.lat, device.location.coordinates.lng], {
+        icon: customIcon,
+      }).addTo(map)
 
-	const updateTooltipPosition = (event: any) => {
-		d3.select(".map-tooltip")
-			.style("left", (event.pageX + 10) + "px")
-			.style("top", (event.pageY - 10) + "px")
-	}
+      // Add popup
+      const sensorData = getDeviceSensorData(device.id)
+      const popupContent = `
+				<div class="device-popup">
+					<h4>${device.name}</h4>
+					<p><strong>Location:</strong> ${device.location.name}</p>
+					<p><strong>Status:</strong> <span class="status ${device.status}">${device.status}</span></p>
+					<p><strong>Battery:</strong> ${device.batteryLevel}%</p>
+					${sensorData
+? `
+						<p><strong>AQI:</strong> <span class="aqi aqi-${getAQILevel(sensorData.measurements.aqi)}">${Math.round(sensorData.measurements.aqi)}</span></p>
+						<p><strong>PM2.5:</strong> ${Math.round(sensorData.measurements.pm25)} μg/m³</p>
+						<p><strong>Temperature:</strong> ${Math.round(sensorData.measurements.temperature)}°C</p>
+					`
+      : '<p><em>No sensor data available</em></p>'}
+					<div class="popup-actions">
+						<button onclick="window.mapComponent.selectDevice('${device.id}')">Select</button>
+						<button onclick="window.mapComponent.showDetails('${device.id}')">Details</button>
+					</div>
+				</div>
+			`
 
-	const hideTooltip = () => {
-		d3.select(".map-tooltip").remove()
-	}
+      marker.bindPopup(popupContent, { maxWidth: 300 })
 
-	const selectDevice = (deviceId: string) => {
-		emit('device-selected', deviceId)
-	}
+      // Add click event
+      marker.on('click', () => {
+        selectDevice(device.id)
+      })
 
-	const showDeviceDetailsModal = (device: Device) => {
-		selectedDeviceData.value = device
-		showDeviceDetails.value = true
-		emit('device-details', device)
-	}
+      deviceMarkers.push(marker)
+    }
 
-	const getBatteryColor = (level: number) => {
-		if (level > 60) return 'success'
-		if (level > 30) return 'warning'
-		return 'error'
-	}
+    // Make methods available globally for popup buttons
+    (window as any).mapComponent = {
+      selectDevice: (deviceId: string) => selectDevice(deviceId),
+      showDetails: (deviceId: string) => showDeviceDetailsModal(props.devices.find(d => d.id === deviceId)!),
+    }
+  }
 
-	const getAQIColor = (aqi: number) => {
-		if (aqi <= 50) return 'success'
-		if (aqi <= 100) return 'warning'
-		if (aqi <= 150) return 'orange'
-		return 'error'
-	}
+  const addHeatmapLayer = async (L: any) => {
+    try {
+      // Import leaflet heatmap plugin
+      const { HeatmapOverlay } = await import('leaflet-heatmap')
 
-	const getDeviceSensorData = (deviceId: string) => {
-		return appStore.sensorData.get(deviceId)
-	}
+      if (heatmapLayer) {
+        map.removeLayer(heatmapLayer)
+      }
 
-	// Map control methods
-	const zoomIn = () => {
-		const svgContainer = d3.select(mapContainer.value).select('svg')
-		svgContainer.transition().duration(300).call(
-			zoom.scaleBy as any, 1.5
-		)
-	}
+      const heatmapData = props.devices
+        .map(device => {
+          const sensorData = getDeviceSensorData(device.id)
+          if (sensorData) {
+            return {
+              lat: device.location.coordinates.lat,
+              lng: device.location.coordinates.lng,
+              count: sensorData.measurements.aqi,
+            }
+          }
+          return null
+        })
+        .filter(Boolean)
 
-	const zoomOut = () => {
-		const svgContainer = d3.select(mapContainer.value).select('svg')
-		svgContainer.transition().duration(300).call(
-			zoom.scaleBy as any, 1 / 1.5
-		)
-	}
+      if (heatmapData.length > 0) {
+        heatmapLayer = new HeatmapOverlay({
+          radius: 50,
+          maxOpacity: 0.8,
+          scaleRadius: true,
+          useLocalExtrema: true,
+          latField: 'lat',
+          lngField: 'lng',
+          valueField: 'count',
+        })
 
-	const resetZoom = () => {
-		const svgContainer = d3.select(mapContainer.value).select('svg')
-		svgContainer.transition().duration(500).call(
-			zoom.transform as any,
-			d3.zoomIdentity
-		)
-	}
+        heatmapLayer.setData({
+          max: 300,
+          data: heatmapData,
+        })
 
-	// Watch for changes
-	watch(() => props.devices, () => {
-		nextTick(() => {
-			if (props.devices.length > 0) {
-				initMap()
-			}
-		})
-	}, { deep: true })
+        map.addLayer(heatmapLayer)
+      }
+    } catch (error) {
+      console.warn('Heatmap plugin not available:', error)
+    }
+  }
 
-	watch(() => props.selectedDevice, () => {
-		nextTick(() => {
-			if (svg) {
-				updateMarkerStyles()
-			}
-		})
-	})
+  // Initialize satellite view for device details
+  const initSatelliteView = async (device: Device) => {
+    if (!satelliteContainer.value) return
 
-	watch(() => showLabels.value, () => {
-		nextTick(() => initMap())
-	})
+    const L = await import('leaflet')
 
-	watch(() => showGrid.value, () => {
-		nextTick(() => initMap())
-	})
+    // Clear existing satellite map
+    if (satelliteMap) {
+      satelliteMap.remove()
+    }
 
-	// Handle window resize
-	const handleResize = () => {
-		nextTick(() => {
-			if (mapContainer.value && props.devices.length > 0) {
-				initMap()
-			}
-		})
-	}
+    // Create satellite map centered on device
+    satelliteMap = L.map(satelliteContainer.value, {
+      zoomControl: false,
+      attributionControl: false,
+      dragging: false,
+      touchZoom: false,
+      doubleClickZoom: false,
+      scrollWheelZoom: false,
+      boxZoom: false,
+      keyboard: false,
+    }).setView([device.location.coordinates.lat, device.location.coordinates.lng], 16)
 
-	onMounted(() => {
-		nextTick(() => {
-			if (props.devices.length > 0) {
-				initMap()
-			}
-			window.addEventListener('resize', handleResize)
-		})
-	})
-</script>
+    // Add high-resolution satellite tile
+    L.tileLayer('https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+      attribution: '&copy; Google',
+      maxZoom: 20,
+    }).addTo(satelliteMap)
 
-	const initMap = () => {
-		if (!mapContainer.value || props.devices.length === 0) return
+    // Add device marker
+    const deviceIcon = L.divIcon({
+      html: `
+				<div class="satellite-marker">
+					<div class="marker-pulse pulse-animation"></div>
+					<div class="marker-center"></div>
+				</div>
+			`,
+      className: 'satellite-marker-container',
+      iconSize: [20, 20],
+      iconAnchor: [10, 10],
+    })
 
-		const container = d3.select(mapContainer.value)
-		container.selectAll("*").remove()
+    L.marker([device.location.coordinates.lat, device.location.coordinates.lng], {
+      icon: deviceIcon,
+    }).addTo(satelliteMap)
 
-		const containerRect = mapContainer.value.getBoundingClientRect()
-		const width = containerRect.width || 400
-		const height = 300
+    // Add coordinates overlay
+    const coordinatesControl = new L.Control({ position: 'bottomleft' })
+    coordinatesControl.onAdd = function () {
+      const div = L.DomUtil.create('div', 'coordinates-display')
+      div.innerHTML = `
+				<div class="coordinates-text">
+					${device.location.coordinates.lat.toFixed(6)}, ${device.location.coordinates.lng.toFixed(6)}
+				</div>
+			`
+      return div
+    }
+    coordinatesControl.addTo(satelliteMap)
+  }
 
-		// Calculate bounds from device coordinates with padding
-		const lats = props.devices.map(d => d.location.coordinates.lat)
-		const lngs = props.devices.map(d => d.location.coordinates.lng)
+  // Device interaction methods
+  const selectDevice = (deviceId: string) => {
+    emit('device-selected', deviceId)
+    updateMarkerStyles()
+  }
 
-		const padding = 0.02
-		const minLat = Math.min(...lats) - padding
-		const maxLat = Math.max(...lats) + padding
-		const minLng = Math.min(...lngs) - padding
-		const maxLng = Math.max(...lngs) + padding
+  const showDeviceDetailsModal = (device: Device) => {
+    selectedDeviceData.value = device
+    showDeviceDetails.value = true
 
-		mapBounds = [[minLng, minLat], [maxLng, maxLat]]
+    // Initialize satellite view when modal opens
+    nextTick(() => {
+      initSatelliteView(device)
+    })
+  }
 
-		// Create projection with better fitting
-		projection = d3.geoMercator()
-			.fitSize([width, height], {
-				type: "Polygon",
-				coordinates: [[
-					[minLng, minLat],
-					[maxLng, minLat],
-					[maxLng, maxLat],
-					[minLng, maxLat],
-					[minLng, minLat]
-				]]
-			})
+  const focusOnDevice = () => {
+    if (!selectedDeviceData.value || !map) return
 
-		const svgContainer = container
-			.append("svg")
-			.attr("width", width)
-			.attr("height", height)
-			.style("background", "linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)")
-			.style("border-radius", "8px")
+    map.setView([
+      selectedDeviceData.value.location.coordinates.lat,
+      selectedDeviceData.value.location.coordinates.lng,
+    ], 15)
 
-		svg = svgContainer.append("g")
+    showDeviceDetails.value = false
+  }
 
-		// Add interactive grid background
-		addGridBackground(width, height)
+  const updateMarkerStyles = async () => {
+    // Re-add markers to update selected state
+    if (map) {
+      const L = await import('leaflet')
+      addDeviceMarkers(L)
+    }
+  }
 
-		// Add map boundaries with better styling
-		addMapBoundaries()
+  // Map control methods
+  const zoomIn = () => {
+    if (map) map.zoomIn()
+  }
 
-		// Add devices with enhanced visuals
-		addDeviceMarkers()
+  const zoomOut = () => {
+    if (map) map.zoomOut()
+  }
 
-		// Add zoom and pan behavior
-		const zoom = d3.zoom()
-			.scaleExtent([0.5, 3])
-			.on('zoom', (event) => {
-				svg.attr('transform', event.transform)
-			})
+  const resetZoom = () => {
+    if (map) map.setZoom(2)
+  }
 
-		svgContainer.call(zoom)
-	}
+  const centerOnDevices = async () => {
+    if (!map || props.devices.length === 0) return
 
-	const addGridBackground = (width: number, height: number) => {
-		const gridSize = 20
+    const L = await import('leaflet')
+    const group = new L.featureGroup(deviceMarkers)
+    if (deviceMarkers.length > 0) {
+      map.fitBounds(group.getBounds().pad(0.1))
+    }
+  }
 
-		// Vertical lines
-		for (let x = 0; x <= width; x += gridSize) {
-			svg.append("line")
-				.attr("x1", x)
-				.attr("y1", 0)
-				.attr("x2", x)
-				.attr("y2", height)
-				.style("stroke", "#e0e0e0")
-				.style("stroke-width", 0.5)
-		}
+  // Utility methods
+  const getBatteryColor = (level: number) => {
+    if (level > 60) return 'success'
+    if (level > 30) return 'warning'
+    return 'error'
+  }
 
-		// Horizontal lines
-		for (let y = 0; y <= height; y += gridSize) {
-			svg.append("line")
-				.attr("x1", 0)
-				.attr("y1", y)
-				.attr("x2", width)
-				.attr("y2", y)
-				.style("stroke", "#e0e0e0")
-				.style("stroke-width", 0.5)
-		}
-	}
+  const getAQIColor = (aqi: number) => {
+    if (aqi <= 50) return 'success'
+    if (aqi <= 100) return 'warning'
+    if (aqi <= 150) return 'orange'
+    if (aqi <= 200) return 'deep-orange'
+    return 'error'
+  }
 
-	const addMapBoundaries = () => {
-		if (!mapBounds) return
+  const getAQILevel = (aqi: number) => {
+    if (aqi <= 50) return 'good'
+    if (aqi <= 100) return 'moderate'
+    if (aqi <= 150) return 'unhealthy'
+    if (aqi <= 200) return 'very-unhealthy'
+    return 'hazardous'
+  }
 
-		const path = d3.geoPath().projection(projection)
+  const getDeviceSensorData = (deviceId: string) => {
+    return appStore.sensorData.get(deviceId)
+  }
 
-		// Add boundary rectangle
-		svg.append("path")
-			.datum({
-				type: "Polygon",
-				coordinates: [[
-					[mapBounds[0][0], mapBounds[0][1]],
-					[mapBounds[1][0], mapBounds[0][1]],
-					[mapBounds[1][0], mapBounds[1][1]],
-					[mapBounds[0][0], mapBounds[1][1]],
-					[mapBounds[0][0], mapBounds[0][1]]
-				]]
-			})
-			.attr("d", path)
-			.style("fill", "none")
-			.style("stroke", "#1976d2")
-			.style("stroke-width", 2)
-			.style("stroke-dasharray", "5,5")
-	}
+  // Watch for changes
+  watch(() => props.devices, async () => {
+    if (map) {
+      const L = await import('leaflet')
+      addDeviceMarkers(L)
+    }
+  }, { deep: true })
 
-	const addDeviceMarkers = () => {
-		if (!svg) return
+  watch(() => props.selectedDevice, () => {
+    updateMarkerStyles()
+  })
 
-		const markers = svg.selectAll(".device-marker")
-			.data(props.devices, (d: any) => d.id)
+  watch(() => showLabels.value, async () => {
+    if (map) {
+      const L = await import('leaflet')
+      addDeviceMarkers(L)
+    }
+  })
 
-		const markerEnter = markers.enter()
-			.append("g")
-			.attr("class", "device-marker")
-			.style("cursor", "pointer")
-			.on("click", (_event, d) => {
-				emit('device-selected', d.id)
-			})
-			.on("mouseover", function(_event, d) {
-				// Show tooltip
-				const tooltip = d3.select("body").append("div")
-					.attr("class", "map-tooltip")
-					.style("position", "absolute")
-					.style("background", "rgba(0, 0, 0, 0.8)")
-					.style("color", "white")
-					.style("padding", "8px 12px")
-					.style("border-radius", "4px")
-					.style("font-size", "12px")
-					.style("pointer-events", "none")
-					.style("z-index", "1000")
-					.style("opacity", "0")
+  watch(() => showHeatmap.value, async () => {
+    if (map) {
+      const L = await import('leaflet')
+      if (showHeatmap.value) {
+        addHeatmapLayer(L)
+      } else if (heatmapLayer) {
+        map.removeLayer(heatmapLayer)
+        heatmapLayer = null
+      }
+    }
+  })
 
-				tooltip.html(`
-					<div><strong>${d.name}</strong></div>
-					<div>Location: ${d.location.name}</div>
-					<div>Status: ${d.status}</div>
-					<div>Battery: ${d.batteryLevel}%</div>
-				`)
-				.transition()
-				.duration(200)
-				.style("opacity", "1")
+  watch(() => mapStyle.value, () => {
+    nextTick(() => initMap())
+  })
 
-				d3.select(this).select(".marker-outer")
-					.transition()
-					.duration(200)
-					.attr("r", 16)
-			})
-			.on("mousemove", function(event) {
-				d3.select(".map-tooltip")
-					.style("left", (event.pageX + 10) + "px")
-					.style("top", (event.pageY - 10) + "px")
-			})
-			.on("mouseout", function() {
-				d3.select(".map-tooltip").remove()
-				d3.select(this).select(".marker-outer")
-					.transition()
-					.duration(200)
-					.attr("r", 12)
-			})
+  // Handle window resize
+  const handleResize = () => {
+    if (map) {
+      nextTick(() => {
+        map.invalidateSize()
+      })
+    }
+  }
 
-		// Add marker circle (outer) with glow effect
-		markerEnter.append("circle")
-			.attr("class", "marker-outer")
-			.attr("r", 0)
-			.style("stroke-width", 3)
-			.style("fill", "white")
-			.style("filter", "drop-shadow(0 2px 4px rgba(0,0,0,0.3))")
-			.transition()
-			.duration(500)
-			.delay((_d, i) => i * 100)
-			.attr("r", 12)
+  // Lifecycle
+  onMounted(() => {
+    nextTick(() => initMap())
+    window.addEventListener('resize', handleResize)
+  })
 
-		// Add marker circle (inner) with pulse effect
-		markerEnter.append("circle")
-			.attr("class", "marker-inner")
-			.attr("r", 0)
-			.style("stroke-width", 0)
-			.transition()
-			.duration(500)
-			.delay((_d, i) => i * 100)
-			.attr("r", 6)
-
-		// Add device icon with better styling
-		markerEnter.append("text")
-			.attr("class", "marker-icon")
-			.attr("text-anchor", "middle")
-			.attr("dominant-baseline", "middle")
-			.style("font-family", "Material Design Icons")
-			.style("font-size", "14px")
-			.style("fill", "white")
-			.style("opacity", 0)
-			.text("󰤨") // mdi-wifi icon
-			.transition()
-			.duration(500)
-			.delay((_d, i) => i * 100 + 300)
-			.style("opacity", 1)
-
-		// Add device label with background
-		const labelGroup = markerEnter.append("g")
-			.attr("class", "marker-label-group")
-			.attr("transform", "translate(0, 25)")
-			.style("opacity", 0)
-
-		labelGroup.append("rect")
-			.attr("class", "label-background")
-			.attr("rx", 8)
-			.attr("ry", 8)
-			.style("fill", "rgba(0, 0, 0, 0.7)")
-			.style("stroke", "white")
-			.style("stroke-width", 1)
-
-		labelGroup.append("text")
-			.attr("class", "marker-label")
-			.attr("text-anchor", "middle")
-			.attr("y", 0)
-			.attr("dy", "0.35em")
-			.style("font-size", "10px")
-			.style("font-weight", "bold")
-			.style("fill", "white")
-			.text(d => d.name.split(' ')[0])
-
-		// Adjust label background size
-		labelGroup.each(function(d) {
-			const text = d3.select(this).select('.marker-label')
-			const bbox = (text.node() as SVGTextElement)?.getBBox()
-			if (bbox) {
-				d3.select(this).select('.label-background')
-					.attr('x', bbox.x - 4)
-					.attr('y', bbox.y - 2)
-					.attr('width', bbox.width + 8)
-					.attr('height', bbox.height + 4)
-			}
-		})
-
-		markerEnter.select(".marker-label-group")
-			.transition()
-			.duration(500)
-			.delay((_d, i) => i * 100 + 400)
-			.style("opacity", 1)
-
-		// Update positions and styles for all markers
-		const allMarkers = markerEnter.merge(markers as any)
-
-		allMarkers
-			.transition()
-			.duration(750)
-			.attr("transform", d => {
-				const coords = projection([d.location.coordinates.lng, d.location.coordinates.lat])
-				return coords ? `translate(${coords[0]}, ${coords[1]})` : "translate(0,0)"
-			})
-
-		// Update marker colors based on status and selection
-		allMarkers.select(".marker-outer")
-			.transition()
-			.duration(300)
-			.style("stroke", d => {
-				if (d.id === props.selectedDevice) return "#1976d2"
-				return d.status === 'online' ? "#4caf50" : "#f44336"
-			})
-
-		allMarkers.select(".marker-inner")
-			.transition()
-			.duration(300)
-			.style("fill", d => {
-				if (d.id === props.selectedDevice) return "#1976d2"
-				return d.status === 'online' ? "#4caf50" : "#f44336"
-			})
-
-		// Add pulse animation for selected device
-		allMarkers.select(".marker-outer")
-			.classed("pulse", d => d.id === props.selectedDevice)
-
-		// Add status indicator ring for better visibility
-		const statusRing = allMarkers.selectAll(".status-ring")
-			.data(d => [d])
-
-		statusRing.enter()
-			.append("circle")
-			.attr("class", "status-ring")
-			.attr("r", 18)
-			.style("fill", "none")
-			.style("stroke-width", 2)
-			.style("stroke-dasharray", "3,3")
-			.style("opacity", 0.6)
-			.merge(statusRing)
-			.transition()
-			.duration(300)
-			.style("stroke", d => d.status === 'online' ? "#4caf50" : "#f44336")
-
-		// Remove old markers
-		markers.exit()
-			.transition()
-			.duration(300)
-			.style("opacity", 0)
-			.attr("transform", "scale(0)")
-			.remove()
-	}
-
-	// Watch for changes
-	watch(() => props.devices, () => {
-		nextTick(() => {
-			if (props.devices.length > 0) {
-				initMap()
-			}
-		})
-	}, { deep: true })
-
-	watch(() => props.selectedDevice, () => {
-		nextTick(() => {
-			if (svg) {
-				addDeviceMarkers()
-			}
-		})
-	})
-
-	// Handle window resize
-	const handleResize = () => {
-		nextTick(() => {
-			if (mapContainer.value && props.devices.length > 0) {
-				initMap()
-			}
-		})
-	}
-
-	onMounted(() => {
-		nextTick(() => {
-			if (props.devices.length > 0) {
-				initMap()
-			}
-			window.addEventListener('resize', handleResize)
-		})
-	})
+  onUnmounted(() => {
+    if (map) map.remove()
+    if (satelliteMap) satelliteMap.remove()
+    window.removeEventListener('resize', handleResize)
+  })
 </script>
 
 <style scoped>
 	.device-map {
-		width: 100%;
-	}
-
-	.map-container {
-		border: 1px solid #e0e0e0;
-		border-radius: 8px;
-		overflow: hidden;
-		background: #f8f9fa;
 		position: relative;
 	}
 
+	.map-container {
+		border-radius: 8px;
+		overflow: hidden;
+		border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+		background: #f5f5f5;
+	}
+
 	.map-controls {
-		background: rgba(255, 255, 255, 0.9);
+		background: rgba(var(--v-theme-surface), 0.9);
 		border-radius: 8px;
 		padding: 8px;
-		backdrop-filter: blur(8px);
+		backdrop-filter: blur(10px);
 	}
 
 	.map-legend {
-		background: rgba(0, 0, 0, 0.02);
+		background: rgba(var(--v-theme-surface), 0.9);
 		border-radius: 8px;
-		border: 1px solid #e0e0e0;
+		border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 	}
 
 	.legend-marker {
-		width: 14px;
-		height: 14px;
+		width: 12px;
+		height: 12px;
 		border-radius: 50%;
-		border: 2px solid white;
-		box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+		display: inline-block;
 	}
 
 	.legend-marker.online {
-		background-color: #4caf50;
+		background: #4caf50;
+		box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.3);
+		animation: pulse 2s infinite;
 	}
 
 	.legend-marker.offline {
-		background-color: #f44336;
+		background: #f44336;
+		box-shadow: 0 0 0 2px rgba(244, 67, 54, 0.3);
 	}
 
 	.legend-marker.selected {
-		background-color: #1976d2;
+		background: #2196f3;
+		box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.3);
 	}
 
-	.device-list {
-		max-height: 250px;
-		overflow-y: auto;
+	.legend-heatmap {
+		width: 20px;
+		height: 12px;
+		background: linear-gradient(to right, #00ff00, #ffff00, #ff0000);
+		border-radius: 6px;
 	}
 
 	.device-card {
+		transition: all 0.2s ease;
 		cursor: pointer;
-		transition: all 0.3s ease;
-		border-radius: 8px;
 	}
 
 	.device-card:hover {
 		transform: translateY(-1px);
-		box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+		box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 	}
 
-	:deep(.pulse) {
-		animation: pulse 2s infinite;
+	.device-card.selected {
+		border-color: rgb(var(--v-theme-primary));
+		background: rgba(var(--v-theme-primary), 0.05);
+	}
+
+	.satellite-view {
+		border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+	}
+
+	.device-list {
+		max-height: 300px;
+		overflow-y: auto;
 	}
 
 	@keyframes pulse {
@@ -1064,54 +789,224 @@
 			opacity: 1;
 			transform: scale(1);
 		}
+
 		50% {
 			opacity: 0.7;
-			transform: scale(1.2);
+			transform: scale(1.1);
 		}
+
 		100% {
 			opacity: 1;
 			transform: scale(1);
 		}
 	}
 
-	:deep(.marker-outer:hover) {
-		transform: scale(1.2);
-		transition: transform 0.2s ease;
-	}
-
-	:deep(.map-tooltip) {
-		font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-		line-height: 1.4;
-	}
-
 	/* Responsive design */
 	@media (max-width: 768px) {
-		.map-container {
-			height: 250px !important;
-		}
-
-		.device-list {
-			max-height: 150px;
-		}
-
 		.map-controls {
 			flex-direction: column;
 			gap: 8px;
 		}
 
-		.legend-marker {
-			width: 12px;
-			height: 12px;
+		.map-legend {
+			padding: 12px;
 		}
 	}
+</style>
 
-	@media (max-width: 480px) {
-		.map-container {
-			height: 200px !important;
-		}
+<style>
 
-		.device-list {
-			max-height: 120px;
-		}
+	/* Global styles for Leaflet markers */
+	.custom-marker-container {
+		background: none !important;
+		border: none !important;
+	}
+
+	.custom-marker {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+
+	.marker-pulse {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		transform: translate(-50%, -50%);
+		width: 30px;
+		height: 30px;
+		border-radius: 50%;
+		opacity: 0.3;
+	}
+
+	.custom-marker.online .marker-pulse {
+		background: #4caf50;
+	}
+
+	.custom-marker.offline .marker-pulse {
+		background: #f44336;
+	}
+
+	.pulse-animation {
+		animation: pulse 2s infinite;
+	}
+
+	.marker-icon {
+		width: 24px;
+		height: 24px;
+		border-radius: 50%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		color: white;
+		font-size: 12px;
+		z-index: 2;
+		border: 2px solid white;
+		box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+	}
+
+	.custom-marker.online .marker-icon {
+		background: #4caf50;
+	}
+
+	.custom-marker.offline .marker-icon {
+		background: #f44336;
+	}
+
+	.custom-marker.selected .marker-icon {
+		border-color: #2196f3;
+		box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.3);
+	}
+
+	.marker-label {
+		margin-top: 4px;
+		background: rgba(0, 0, 0, 0.8);
+		color: white;
+		padding: 2px 6px;
+		border-radius: 4px;
+		font-size: 10px;
+		white-space: nowrap;
+		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+	}
+
+	.device-popup {
+		font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+	}
+
+	.device-popup h4 {
+		margin: 0 0 8px 0;
+		color: #333;
+	}
+
+	.device-popup p {
+		margin: 4px 0;
+		font-size: 13px;
+	}
+
+	.device-popup .status.online {
+		color: #4caf50;
+		font-weight: bold;
+	}
+
+	.device-popup .status.offline {
+		color: #f44336;
+		font-weight: bold;
+	}
+
+	.device-popup .aqi {
+		font-weight: bold;
+		padding: 2px 4px;
+		border-radius: 3px;
+		color: white;
+	}
+
+	.device-popup .aqi.aqi-good {
+		background: #4caf50;
+	}
+
+	.device-popup .aqi.aqi-moderate {
+		background: #ff9800;
+	}
+
+	.device-popup .aqi.aqi-unhealthy {
+		background: #f44336;
+	}
+
+	.device-popup .aqi.aqi-very-unhealthy {
+		background: #9c27b0;
+	}
+
+	.device-popup .aqi.aqi-hazardous {
+		background: #795548;
+	}
+
+	.popup-actions {
+		margin-top: 8px;
+		display: flex;
+		gap: 8px;
+	}
+
+	.popup-actions button {
+		padding: 4px 8px;
+		border: none;
+		border-radius: 4px;
+		background: #2196f3;
+		color: white;
+		cursor: pointer;
+		font-size: 12px;
+	}
+
+	.popup-actions button:hover {
+		background: #1976d2;
+	}
+
+	.satellite-marker-container {
+		background: none !important;
+		border: none !important;
+	}
+
+	.satellite-marker {
+		position: relative;
+		width: 20px;
+		height: 20px;
+	}
+
+	.satellite-marker .marker-pulse {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		transform: translate(-50%, -50%);
+		width: 20px;
+		height: 20px;
+		border-radius: 50%;
+		background: #ffc107;
+		opacity: 0.3;
+	}
+
+	.satellite-marker .marker-center {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		transform: translate(-50%, -50%);
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: #ffc107;
+		border: 2px solid white;
+		z-index: 2;
+	}
+
+	.coordinates-display {
+		background: rgba(0, 0, 0, 0.8);
+		padding: 4px 8px;
+		border-radius: 4px;
+		pointer-events: none;
+	}
+
+	.coordinates-text {
+		color: white;
+		font-size: 11px;
+		font-family: monospace;
 	}
 </style>

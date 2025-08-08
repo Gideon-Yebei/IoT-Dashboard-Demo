@@ -1,13 +1,14 @@
+import type { Socket } from 'socket.io-client'
 // Utilities
 import { defineStore } from 'pinia'
-import { io, Socket } from 'socket.io-client'
+import { io } from 'socket.io-client'
 
 export interface Device {
   id: string
   name: string
   location: {
     name: string
-    coordinates: { lat: number; lng: number }
+    coordinates: { lat: number, lng: number }
   }
   status: 'online' | 'offline'
   batteryLevel: number
@@ -101,7 +102,7 @@ export const useAppStore = defineStore('app', {
       enabled: true,
       sound: true,
       desktop: true,
-      email: false
+      email: false,
     },
 
     // Performance
@@ -110,35 +111,39 @@ export const useAppStore = defineStore('app', {
   }),
 
   getters: {
-    onlineDevices: (state) => state.devices.filter(d => d.status === 'online'),
+    onlineDevices: state => state.devices.filter(d => d.status === 'online'),
 
-    offlineDevices: (state) => state.devices.filter(d => d.status === 'offline'),
+    offlineDevices: state => state.devices.filter(d => d.status === 'offline'),
 
-    activeAlerts: (state) => state.alerts.filter(a => a.status === 'active'),
+    activeAlerts: state => state.alerts.filter(a => a.status === 'active'),
 
-    criticalAlerts: (state) => state.alerts.filter(a => a.severity === 'critical' && a.status === 'active'),
+    criticalAlerts: state => state.alerts.filter(a => a.severity === 'critical' && a.status === 'active'),
 
-    selectedDeviceData: (state) => {
+    selectedDeviceData: state => {
       return state.selectedDevice ? state.sensorData.get(state.selectedDevice) : null
     },
 
-    averageAQI: (state) => {
+    averageAQI: state => {
       const values = Array.from(state.sensorData.values())
-      if (values.length === 0) return 0
+      if (values.length === 0) {
+        return 0
+      }
       return Math.round(values.reduce((sum, data) => sum + data.measurements.aqi, 0) / values.length)
     },
 
-    averagePM25: (state) => {
+    averagePM25: state => {
       const values = Array.from(state.sensorData.values())
-      if (values.length === 0) return 0
+      if (values.length === 0) {
+        return 0
+      }
       return Math.round(values.reduce((sum, data) => sum + data.measurements.pm25, 0) / values.length)
     },
 
-    chartDataForDevice: (state) => {
+    chartDataForDevice: state => {
       return (deviceId: string) => state.chartData.filter(point => point.deviceId === deviceId)
     },
 
-    recentChartData: (state) => {
+    recentChartData: state => {
       const now = new Date()
       const timeRangeMs = {
         '15m': 15 * 60 * 1000,
@@ -149,7 +154,7 @@ export const useAppStore = defineStore('app', {
 
       const cutoff = new Date(now.getTime() - timeRangeMs)
       return state.chartData.filter(point => point.time >= cutoff)
-    }
+    },
   },
 
   actions: {
@@ -172,7 +177,7 @@ export const useAppStore = defineStore('app', {
         this.socket.disconnect()
       }
 
-      this.socket = io('http://172.21.215.111:5000')
+      this.socket = io('http://localhost:5000')
 
       this.socket.on('connect', () => {
         this.connected = true
@@ -212,21 +217,20 @@ export const useAppStore = defineStore('app', {
           this.selectedDevice = onlineDevice?.id || this.devices[0].id
         }
 
-        // Load active alerts
-        const alertsResponse = await fetch('http://localhost:5000/api/alerts?active=true')
+        // Load alerts (both active and resolved)
+        const alertsResponse = await fetch('http://localhost:5000/api/alerts?active=false')
         this.alerts = await alertsResponse.json()
 
         // Load historical data for selected device
         if (this.selectedDevice) {
           await this.loadHistoricalData(this.selectedDevice)
         }
-
       } catch (error) {
         console.error('Failed to load initial data:', error)
       }
     },
 
-    async loadHistoricalData(deviceId: string, hours: number = 1) {
+    async loadHistoricalData(deviceId: string, hours = 1) {
       try {
         const response = await fetch(`http://localhost:5000/api/historical/${deviceId}?hours=${hours}`)
         const historicalData = await response.json()
@@ -247,7 +251,6 @@ export const useAppStore = defineStore('app', {
         this.chartData = this.chartData.filter(point => point.deviceId !== deviceId)
         this.chartData.push(...chartPoints)
         this.chartData.sort((a, b) => a.time.getTime() - b.time.getTime())
-
       } catch (error) {
         console.error('Failed to load historical data:', error)
       }
@@ -307,7 +310,7 @@ export const useAppStore = defineStore('app', {
     async acknowledgeAlert(alertId: string) {
       try {
         await fetch(`http://localhost:5000/api/alerts/${alertId}/acknowledge`, {
-          method: 'POST'
+          method: 'POST',
         })
       } catch (error) {
         console.error('Failed to acknowledge alert:', error)
@@ -349,14 +352,12 @@ export const useAppStore = defineStore('app', {
     },
 
     showNotification(alert: Alert) {
-      if (this.notifications.desktop && 'Notification' in window) {
-        if (Notification.permission === 'granted') {
-          new Notification(`${alert.deviceName} - ${alert.severity.toUpperCase()}`, {
-            body: alert.message,
-            icon: '/favicon.ico',
-            tag: alert.id
-          })
-        }
+      if (this.notifications.desktop && 'Notification' in window && Notification.permission === 'granted') {
+        new Notification(`${alert.deviceName} - ${alert.severity.toUpperCase()}`, {
+          body: alert.message,
+          icon: '/favicon.ico',
+          tag: alert.id,
+        })
       }
 
       if (this.notifications.sound) {
@@ -380,6 +381,6 @@ export const useAppStore = defineStore('app', {
         this.socket = null
         this.connected = false
       }
-    }
-  }
+    },
+  },
 })

@@ -12,10 +12,10 @@
 
         <div class="d-flex align-center ga-3">
           <v-btn
-            prepend-icon="mdi-content-save"
             color="primary"
-            @click="saveSettings"
             :loading="saving"
+            prepend-icon="mdi-content-save"
+            @click="saveSettings"
           >
             Save Changes
           </v-btn>
@@ -26,9 +26,9 @@
     <v-row>
       <!-- General Settings -->
       <v-col cols="12" lg="6">
-        <v-card variant="elevated" elevation="2" class="mb-6">
+        <v-card class="mb-6" elevation="2" variant="elevated">
           <v-card-title class="d-flex align-center">
-            <v-icon icon="mdi-cog" class="me-2"></v-icon>
+            <v-icon class="me-2" icon="mdi-cog" />
             General Settings
           </v-card-title>
 
@@ -40,20 +40,20 @@
 
                 <v-switch
                   v-model="settings.darkTheme"
-                  label="Dark Theme"
+                  class="mb-4"
                   color="primary"
                   hide-details
-                  class="mb-4"
-                ></v-switch>
+                  label="Dark Theme"
+                />
 
                 <v-select
                   v-model="settings.language"
+                  density="compact"
+                  hide-details
                   :items="languageOptions"
                   label="Language"
                   variant="outlined"
-                  density="compact"
-                  hide-details
-                ></v-select>
+                />
               </div>
 
               <!-- Data Refresh Settings -->
@@ -62,22 +62,22 @@
 
                 <v-switch
                   v-model="settings.autoRefresh"
-                  label="Auto Refresh"
+                  class="mb-4"
                   color="primary"
                   hide-details
-                  class="mb-4"
-                ></v-switch>
+                  label="Auto Refresh"
+                />
 
                 <v-slider
                   v-model="settings.refreshInterval"
-                  :min="1000"
-                  :max="30000"
-                  :step="1000"
-                  label="Refresh Interval (ms)"
-                  thumb-label="always"
                   :disabled="!settings.autoRefresh"
                   hide-details
-                ></v-slider>
+                  label="Refresh Interval (ms)"
+                  :max="30000"
+                  :min="1000"
+                  :step="1000"
+                  thumb-label="always"
+                />
               </div>
 
               <!-- Default Time Range -->
@@ -86,25 +86,25 @@
 
                 <v-select
                   v-model="settings.defaultTimeRange"
+                  class="mb-4"
+                  density="compact"
+                  hide-details
                   :items="timeRangeOptions"
                   label="Default Time Range"
                   variant="outlined"
-                  density="compact"
-                  hide-details
-                  class="mb-4"
-                ></v-select>
+                />
 
                 <v-select
                   v-model="settings.defaultMetrics"
-                  :items="metricsOptions"
-                  label="Default Metrics to Display"
-                  variant="outlined"
-                  density="compact"
-                  multiple
                   chips
                   closable-chips
+                  density="compact"
                   hide-details
-                ></v-select>
+                  :items="metricsOptions"
+                  label="Default Metrics to Display"
+                  multiple
+                  variant="outlined"
+                />
               </div>
             </v-form>
           </v-card-text>
@@ -113,9 +113,9 @@
 
       <!-- Notification Settings -->
       <v-col cols="12" lg="6">
-        <v-card variant="elevated" elevation="2" class="mb-6">
+        <v-card class="mb-6" elevation="2" variant="elevated">
           <v-card-title class="d-flex align-center">
-            <v-icon icon="mdi-bell" class="me-2"></v-icon>
+            <v-icon class="me-2" icon="mdi-bell" />
             Notification Settings
           </v-card-title>
 
@@ -127,29 +127,29 @@
 
                 <v-switch
                   v-model="settings.notifications.enabled"
-                  label="Enable Notifications"
+                  class="mb-4"
                   color="primary"
                   hide-details
-                  class="mb-4"
-                ></v-switch>
+                  label="Enable Notifications"
+                />
 
                 <v-switch
                   v-model="settings.notifications.sound"
-                  label="Sound Alerts"
-                  color="primary"
-                  hide-details
                   class="mb-4"
+                  color="primary"
                   :disabled="!settings.notifications.enabled"
-                ></v-switch>
+                  hide-details
+                  label="Sound Alerts"
+                />
 
                 <v-switch
                   v-model="settings.notifications.desktop"
-                  label="Desktop Notifications"
-                  color="primary"
-                  hide-details
                   class="mb-4"
+                  color="primary"
                   :disabled="!settings.notifications.enabled"
-                ></v-switch>
+                  hide-details
+                  label="Desktop Notifications"
+                />
               </div>
 
               <!-- Alert Thresholds -->
@@ -158,35 +158,35 @@
 
                 <v-text-field
                   v-model.number="settings.thresholds.aqiCritical"
+                  class="mb-4"
+                  density="compact"
+                  hide-details
                   label="AQI Critical Threshold"
+                  suffix="AQI"
                   type="number"
                   variant="outlined"
-                  density="compact"
-                  suffix="AQI"
-                  hide-details
-                  class="mb-4"
-                ></v-text-field>
+                />
 
                 <v-text-field
                   v-model.number="settings.thresholds.pm25Critical"
+                  class="mb-4"
+                  density="compact"
+                  hide-details
                   label="PM2.5 Critical Threshold"
+                  suffix="µg/m³"
                   type="number"
                   variant="outlined"
-                  density="compact"
-                  suffix="µg/m³"
-                  hide-details
-                  class="mb-4"
-                ></v-text-field>
+                />
 
                 <v-text-field
                   v-model.number="settings.thresholds.temperatureCritical"
+                  density="compact"
+                  hide-details
                   label="Temperature Critical Threshold"
+                  suffix="°C"
                   type="number"
                   variant="outlined"
-                  density="compact"
-                  suffix="°C"
-                  hide-details
-                ></v-text-field>
+                />
               </div>
 
               <!-- Email Notifications -->
@@ -195,21 +195,21 @@
 
                 <v-switch
                   v-model="settings.notifications.email"
-                  label="Email Alerts"
+                  class="mb-4"
                   color="primary"
                   hide-details
-                  class="mb-4"
-                ></v-switch>
+                  label="Email Alerts"
+                />
 
                 <v-text-field
                   v-model="settings.notifications.emailAddress"
+                  density="compact"
+                  :disabled="!settings.notifications.email"
+                  hide-details
                   label="Email Address"
                   type="email"
                   variant="outlined"
-                  density="compact"
-                  hide-details
-                  :disabled="!settings.notifications.email"
-                ></v-text-field>
+                />
               </div>
             </v-form>
           </v-card-text>
@@ -218,9 +218,9 @@
 
       <!-- Device Management -->
       <v-col cols="12" lg="6">
-        <v-card variant="elevated" elevation="2" class="mb-6">
+        <v-card class="mb-6" elevation="2" variant="elevated">
           <v-card-title class="d-flex align-center">
-            <v-icon icon="mdi-antenna" class="me-2"></v-icon>
+            <v-icon class="me-2" icon="mdi-antenna" />
             Device Management
           </v-card-title>
 
@@ -231,30 +231,30 @@
 
               <v-text-field
                 v-model="settings.backend.url"
-                label="Backend URL"
-                variant="outlined"
+                class="mb-4"
                 density="compact"
                 hide-details
-                class="mb-4"
+                label="Backend URL"
                 prepend-inner-icon="mdi-server"
-              ></v-text-field>
+                variant="outlined"
+              />
 
               <v-text-field
                 v-model.number="settings.backend.timeout"
+                class="mb-4"
+                density="compact"
+                hide-details
                 label="Connection Timeout (ms)"
                 type="number"
                 variant="outlined"
-                density="compact"
-                hide-details
-                class="mb-4"
-              ></v-text-field>
+              />
 
               <v-switch
                 v-model="settings.backend.autoReconnect"
-                label="Auto Reconnect"
                 color="primary"
                 hide-details
-              ></v-switch>
+                label="Auto Reconnect"
+              />
             </div>
 
             <!-- Data Retention -->
@@ -263,23 +263,23 @@
 
               <v-select
                 v-model="settings.dataRetention.period"
+                class="mb-4"
+                density="compact"
+                hide-details
                 :items="retentionOptions"
                 label="Data Retention Period"
                 variant="outlined"
-                density="compact"
-                hide-details
-                class="mb-4"
-              ></v-select>
+              />
 
               <v-slider
                 v-model="settings.dataRetention.maxPoints"
-                :min="100"
-                :max="10000"
-                :step="100"
-                label="Max Data Points in Memory"
-                thumb-label="always"
                 hide-details
-              ></v-slider>
+                label="Max Data Points in Memory"
+                :max="10000"
+                :min="100"
+                :step="100"
+                thumb-label="always"
+              />
             </div>
           </v-card-text>
         </v-card>
@@ -287,9 +287,9 @@
 
       <!-- System Information -->
       <v-col cols="12" lg="6">
-        <v-card variant="elevated" elevation="2" class="mb-6">
+        <v-card class="mb-6" elevation="2" variant="elevated">
           <v-card-title class="d-flex align-center">
-            <v-icon icon="mdi-information" class="me-2"></v-icon>
+            <v-icon class="me-2" icon="mdi-information" />
             System Information
           </v-card-title>
 
@@ -321,34 +321,34 @@
               </v-list-item>
             </v-list>
 
-            <v-divider class="my-4"></v-divider>
+            <v-divider class="my-4" />
 
             <!-- Actions -->
             <div class="d-flex ga-2">
               <v-btn
-                variant="outlined"
                 prepend-icon="mdi-download"
-                @click="exportSettings"
                 size="small"
+                variant="outlined"
+                @click="exportSettings"
               >
                 Export Settings
               </v-btn>
 
               <v-btn
-                variant="outlined"
                 prepend-icon="mdi-upload"
-                @click="importSettings"
                 size="small"
+                variant="outlined"
+                @click="importSettings"
               >
                 Import Settings
               </v-btn>
 
               <v-btn
-                variant="outlined"
-                prepend-icon="mdi-refresh"
-                @click="resetSettings"
                 color="warning"
+                prepend-icon="mdi-refresh"
                 size="small"
+                variant="outlined"
+                @click="resetSettings"
               >
                 Reset to Defaults
               </v-btn>
@@ -361,249 +361,249 @@
     <!-- Import File Input (Hidden) -->
     <input
       ref="fileInput"
-      type="file"
       accept=".json"
       style="display: none"
+      type="file"
       @change="handleFileImport"
-    />
+    >
   </div>
 </template>
 
 <script lang="ts" setup>
-import { computed, onMounted, reactive, ref, watch } from 'vue'
-import { useAppStore } from '~/stores/app'
+  import { computed, onMounted, reactive, ref, watch } from 'vue'
+  import { useAppStore } from '~/stores/app'
 
-const appStore = useAppStore()
+  const appStore = useAppStore()
 
-// Reactive data
-const saving = ref(false)
-const fileInput = ref<HTMLInputElement>()
+  // Reactive data
+  const saving = ref(false)
+  const fileInput = ref<HTMLInputElement>()
 
-// Settings data
-const settings = reactive({
-  // General
-  darkTheme: true,
-  language: 'en',
-  autoRefresh: true,
-  refreshInterval: 2000,
-  defaultTimeRange: '1h',
-  defaultMetrics: ['pm25', 'aqi', 'co2'],
+  // Settings data
+  const settings = reactive({
+    // General
+    darkTheme: true,
+    language: 'en',
+    autoRefresh: true,
+    refreshInterval: 2000,
+    defaultTimeRange: '1h',
+    defaultMetrics: ['pm25', 'aqi', 'co2'],
 
-  // Notifications
-  notifications: {
-    enabled: true,
-    sound: true,
-    desktop: true,
-    email: false,
-    emailAddress: ''
-  },
+    // Notifications
+    notifications: {
+      enabled: true,
+      sound: true,
+      desktop: true,
+      email: false,
+      emailAddress: '',
+    },
 
-  // Thresholds
-  thresholds: {
-    aqiCritical: 150,
-    pm25Critical: 35,
-    temperatureCritical: 40
-  },
+    // Thresholds
+    thresholds: {
+      aqiCritical: 150,
+      pm25Critical: 35,
+      temperatureCritical: 40,
+    },
 
-  // Backend
-  backend: {
-    url: 'http://172.21.215.111:5000',
-    timeout: 5000,
-    autoReconnect: true
-  },
+    // Backend
+    backend: {
+      url: 'http://172.21.215.111:5000',
+      timeout: 5000,
+      autoReconnect: true,
+    },
 
-  // Data Retention
-  dataRetention: {
-    period: '7d',
-    maxPoints: 5000
+    // Data Retention
+    dataRetention: {
+      period: '7d',
+      maxPoints: 5000,
+    },
+  })
+
+  // Options
+  const languageOptions = [
+    { title: 'English', value: 'en' },
+    { title: 'Spanish', value: 'es' },
+    { title: 'French', value: 'fr' },
+    { title: 'German', value: 'de' },
+    { title: 'Chinese', value: 'zh' },
+    { title: 'Japanese', value: 'ja' },
+  ]
+
+  const timeRangeOptions = [
+    { title: '15 minutes', value: '15m' },
+    { title: '1 hour', value: '1h' },
+    { title: '6 hours', value: '6h' },
+    { title: '24 hours', value: '24h' },
+    { title: '7 days', value: '7d' },
+  ]
+
+  const metricsOptions = [
+    { title: 'Air Quality Index (AQI)', value: 'aqi' },
+    { title: 'PM2.5', value: 'pm25' },
+    { title: 'PM10', value: 'pm10' },
+    { title: 'CO2', value: 'co2' },
+    { title: 'Temperature', value: 'temperature' },
+    { title: 'Humidity', value: 'humidity' },
+    { title: 'Pressure', value: 'pressure' },
+  ]
+
+  const retentionOptions = [
+    { title: '1 Day', value: '1d' },
+    { title: '3 Days', value: '3d' },
+    { title: '7 Days', value: '7d' },
+    { title: '30 Days', value: '30d' },
+    { title: '90 Days', value: '90d' },
+  ]
+
+  // System info
+  const systemInfo = reactive({
+    version: '1.0.0',
+    buildDate: new Date().toLocaleDateString(),
+    uptime: Date.now(),
+  })
+
+  // Watch for settings changes and apply them
+  watch(() => settings.darkTheme, newVal => {
+    appStore.darkTheme = newVal
+  })
+
+  watch(() => settings.autoRefresh, newVal => {
+    appStore.autoRefresh = newVal
+  })
+
+  watch(() => settings.refreshInterval, newVal => {
+    appStore.refreshInterval = newVal
+  })
+
+  // Methods
+  const saveSettings = async () => {
+    saving.value = true
+
+    try {
+      // Save settings to localStorage
+      localStorage.setItem('iot-dashboard-settings', JSON.stringify(settings))
+
+      // Apply settings to the app store
+      appStore.darkTheme = settings.darkTheme
+      appStore.autoRefresh = settings.autoRefresh
+      appStore.refreshInterval = settings.refreshInterval
+      appStore.selectedTimeRange = settings.defaultTimeRange
+      appStore.selectedMetrics = settings.defaultMetrics
+
+      // Apply notification settings
+      appStore.notifications = { ...settings.notifications }
+
+      // Show success message
+      console.log('Settings saved successfully')
+
+      // Simulate save delay
+      await new Promise(resolve => setTimeout(resolve, 1000))
+    } catch (error) {
+      console.error('Failed to save settings:', error)
+    } finally {
+      saving.value = false
+    }
   }
-})
 
-// Options
-const languageOptions = [
-  { title: 'English', value: 'en' },
-  { title: 'Spanish', value: 'es' },
-  { title: 'French', value: 'fr' },
-  { title: 'German', value: 'de' },
-  { title: 'Chinese', value: 'zh' },
-  { title: 'Japanese', value: 'ja' }
-]
+  const loadSettings = () => {
+    try {
+      const saved = localStorage.getItem('iot-dashboard-settings')
+      if (saved) {
+        const parsed = JSON.parse(saved)
+        Object.assign(settings, parsed)
+      }
+    } catch (error) {
+      console.error('Failed to load settings:', error)
+    }
+  }
 
-const timeRangeOptions = [
-  { title: '15 minutes', value: '15m' },
-  { title: '1 hour', value: '1h' },
-  { title: '6 hours', value: '6h' },
-  { title: '24 hours', value: '24h' },
-  { title: '7 days', value: '7d' }
-]
+  const exportSettings = () => {
+    const dataStr = JSON.stringify(settings, null, 2)
+    const dataBlob = new Blob([dataStr], { type: 'application/json' })
+    const url = URL.createObjectURL(dataBlob)
 
-const metricsOptions = [
-  { title: 'Air Quality Index (AQI)', value: 'aqi' },
-  { title: 'PM2.5', value: 'pm25' },
-  { title: 'PM10', value: 'pm10' },
-  { title: 'CO2', value: 'co2' },
-  { title: 'Temperature', value: 'temperature' },
-  { title: 'Humidity', value: 'humidity' },
-  { title: 'Pressure', value: 'pressure' }
-]
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `iot-dashboard-settings-${new Date().toISOString().split('T')[0]}.json`
+    link.click()
 
-const retentionOptions = [
-  { title: '1 Day', value: '1d' },
-  { title: '3 Days', value: '3d' },
-  { title: '7 Days', value: '7d' },
-  { title: '30 Days', value: '30d' },
-  { title: '90 Days', value: '90d' }
-]
+    URL.revokeObjectURL(url)
+  }
 
-// System info
-const systemInfo = reactive({
-  version: '1.0.0',
-  buildDate: new Date().toLocaleDateString(),
-  uptime: Date.now()
-})
+  const importSettings = () => {
+    fileInput.value?.click()
+  }
 
-// Watch for settings changes and apply them
-watch(() => settings.darkTheme, (newVal) => {
-  appStore.darkTheme = newVal
-})
+  const handleFileImport = (event: Event) => {
+    const file = (event.target as HTMLInputElement).files?.[0]
+    if (!file) return
 
-watch(() => settings.autoRefresh, (newVal) => {
-  appStore.autoRefresh = newVal
-})
+    const reader = new FileReader()
+    reader.addEventListener('load', e => {
+      try {
+        const imported = JSON.parse(e.target?.result as string)
+        Object.assign(settings, imported)
+        console.log('Settings imported successfully')
+      } catch (error) {
+        console.error('Failed to import settings:', error)
+      }
+    })
+    reader.readAsText(file)
+  }
 
-watch(() => settings.refreshInterval, (newVal) => {
-  appStore.refreshInterval = newVal
-})
+  const resetSettings = () => {
+    if (confirm('Are you sure you want to reset all settings to defaults?')) {
+      // Reset to defaults
+      Object.assign(settings, {
+        darkTheme: true,
+        language: 'en',
+        autoRefresh: true,
+        refreshInterval: 2000,
+        defaultTimeRange: '1h',
+        defaultMetrics: ['pm25', 'aqi', 'co2'],
+        notifications: {
+          enabled: true,
+          sound: true,
+          desktop: true,
+          email: false,
+          emailAddress: '',
+        },
+        thresholds: {
+          aqiCritical: 150,
+          pm25Critical: 35,
+          temperatureCritical: 40,
+        },
+        backend: {
+          url: 'http://172.21.215.111:5000',
+          timeout: 5000,
+          autoReconnect: true,
+        },
+        dataRetention: {
+          period: '7d',
+          maxPoints: 5000,
+        },
+      })
 
-// Methods
-const saveSettings = async () => {
-  saving.value = true
+      console.log('Settings reset to defaults')
+    }
+  }
 
-  try {
-    // Save settings to localStorage
-    localStorage.setItem('iot-dashboard-settings', JSON.stringify(settings))
+  const formatUptime = (startTime: number) => {
+    const uptimeMs = Date.now() - startTime
+    const hours = Math.floor(uptimeMs / (1000 * 60 * 60))
+    const minutes = Math.floor((uptimeMs % (1000 * 60 * 60)) / (1000 * 60))
+    return `${hours}h ${minutes}m`
+  }
 
-    // Apply settings to the app store
+  // Lifecycle
+  onMounted(() => {
+    loadSettings()
+
+    // Apply initial settings
     appStore.darkTheme = settings.darkTheme
     appStore.autoRefresh = settings.autoRefresh
     appStore.refreshInterval = settings.refreshInterval
-    appStore.selectedTimeRange = settings.defaultTimeRange
-    appStore.selectedMetrics = settings.defaultMetrics
-
-    // Apply notification settings
-    appStore.notifications = { ...settings.notifications }
-
-    // Show success message
-    console.log('Settings saved successfully')
-
-    // Simulate save delay
-    await new Promise(resolve => setTimeout(resolve, 1000))
-  } catch (error) {
-    console.error('Failed to save settings:', error)
-  } finally {
-    saving.value = false
-  }
-}
-
-const loadSettings = () => {
-  try {
-    const saved = localStorage.getItem('iot-dashboard-settings')
-    if (saved) {
-      const parsed = JSON.parse(saved)
-      Object.assign(settings, parsed)
-    }
-  } catch (error) {
-    console.error('Failed to load settings:', error)
-  }
-}
-
-const exportSettings = () => {
-  const dataStr = JSON.stringify(settings, null, 2)
-  const dataBlob = new Blob([dataStr], { type: 'application/json' })
-  const url = URL.createObjectURL(dataBlob)
-
-  const link = document.createElement('a')
-  link.href = url
-  link.download = `iot-dashboard-settings-${new Date().toISOString().split('T')[0]}.json`
-  link.click()
-
-  URL.revokeObjectURL(url)
-}
-
-const importSettings = () => {
-  fileInput.value?.click()
-}
-
-const handleFileImport = (event: Event) => {
-  const file = (event.target as HTMLInputElement).files?.[0]
-  if (!file) return
-
-  const reader = new FileReader()
-  reader.onload = (e) => {
-    try {
-      const imported = JSON.parse(e.target?.result as string)
-      Object.assign(settings, imported)
-      console.log('Settings imported successfully')
-    } catch (error) {
-      console.error('Failed to import settings:', error)
-    }
-  }
-  reader.readAsText(file)
-}
-
-const resetSettings = () => {
-  if (confirm('Are you sure you want to reset all settings to defaults?')) {
-    // Reset to defaults
-    Object.assign(settings, {
-      darkTheme: true,
-      language: 'en',
-      autoRefresh: true,
-      refreshInterval: 2000,
-      defaultTimeRange: '1h',
-      defaultMetrics: ['pm25', 'aqi', 'co2'],
-      notifications: {
-        enabled: true,
-        sound: true,
-        desktop: true,
-        email: false,
-        emailAddress: ''
-      },
-      thresholds: {
-        aqiCritical: 150,
-        pm25Critical: 35,
-        temperatureCritical: 40
-      },
-      backend: {
-        url: 'http://172.21.215.111:5000',
-        timeout: 5000,
-        autoReconnect: true
-      },
-      dataRetention: {
-        period: '7d',
-        maxPoints: 5000
-      }
-    })
-
-    console.log('Settings reset to defaults')
-  }
-}
-
-const formatUptime = (startTime: number) => {
-  const uptimeMs = Date.now() - startTime
-  const hours = Math.floor(uptimeMs / (1000 * 60 * 60))
-  const minutes = Math.floor((uptimeMs % (1000 * 60 * 60)) / (1000 * 60))
-  return `${hours}h ${minutes}m`
-}
-
-// Lifecycle
-onMounted(() => {
-  loadSettings()
-
-  // Apply initial settings
-  appStore.darkTheme = settings.darkTheme
-  appStore.autoRefresh = settings.autoRefresh
-  appStore.refreshInterval = settings.refreshInterval
-})
+  })
 </script>
 
 <style scoped>

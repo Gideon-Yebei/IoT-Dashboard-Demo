@@ -15,9 +15,9 @@ declare module 'vue' {
     DeviceMap: typeof import('./components/DeviceMap.vue')['default']
     EnvironmentalPanel: typeof import('./components/EnvironmentalPanel.vue')['default']
     HealthScore: typeof import('./components/HealthScore.vue')['default']
-    HelloWorld: typeof import('./components/HelloWorld.vue')['default']
     RealTimeChart: typeof import('./components/RealTimeChart.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    WorldDeviceMap: typeof import('./components/WorldDeviceMap.vue')['default']
   }
 }
