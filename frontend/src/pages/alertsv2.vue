@@ -372,9 +372,6 @@
                   hide-details
                   @click.stop
                 />
-              </template>
-
-              <template #prepend>
                 <v-avatar
                   size="40"
                   :color="getSeverityColor(alert.severity)"
