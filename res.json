@@ -1,0 +1,543 @@
+{
+    "deviceId": "NOISE_001",
+    "deviceName": "Noise Level Sensor",
+    "location": {
+        "name": "Conference Hall",
+        "coordinates": {
+            "lat": 51.5074,
+            "lng": -0.1278
+        },
+        "altitude": 20,
+        "indoor": true
+    },
+    "timestamp": "2025-08-08T10:35:34.329Z",
+    "status": "online",
+    "batteryLevel": 81,
+    "measurements": {
+        "pm25": 14.4,
+        "pm10": 28,
+        "co2": 436,
+        "co": 0.11,
+        "no2": 17.8,
+        "o3": 56,
+        "so2": 2.7,
+        "temperature": 23.7,
+        "humidity": 38,
+        "pressure": 1021.86,
+        "voc": 59,
+        "noise": 55.4,
+        "waterLevel": 0,
+        "aqi": 56,
+        "heatIndex": 23.7,
+        "dewPoint": 8.5
+    },
+    "metadata": {
+        "sensorVersion": "1.5.0",
+        "calibrationDate": "2024-01-01",
+        "dataQuality": "fair",
+        "operationalHours": 167,
+        "nextMaintenanceDate": "2024-03-31T00:00:00.000Z",
+        "sensorAge": 602,
+        "signalStrength": 98
+    },
+    "type": "noise_monitor",
+    "analytics": {
+        "trends": {
+            "pm25": {
+                "direction": "increasing",
+                "changePercent": 9.85,
+                "magnitude": "minimal",
+                "confidence": 100,
+                "recentAverage": 14.87,
+                "historicalAverage": 13.53
+            },
+            "pm10": {
+                "direction": "stable",
+                "changePercent": 2.18,
+                "magnitude": "minimal",
+                "confidence": 100,
+                "recentAverage": 28.13,
+                "historicalAverage": 27.53
+            },
+            "co2": {
+                "direction": "stable",
+                "changePercent": -1.56,
+                "magnitude": "minimal",
+                "confidence": 100,
+                "recentAverage": 421.67,
+                "historicalAverage": 428.33
+            },
+            "co": {
+                "direction": "decreasing",
+                "changePercent": -17.71,
+                "magnitude": "moderate",
+                "confidence": 100,
+                "recentAverage": 0.26,
+                "historicalAverage": 0.32
+            },
+            "no2": {
+                "direction": "decreasing",
+                "changePercent": -12.41,
+                "magnitude": "moderate",
+                "confidence": 100,
+                "recentAverage": 16.23,
+                "historicalAverage": 18.53
+            },
+            "o3": {
+                "direction": "stable",
+                "changePercent": 2.63,
+                "magnitude": "minimal",
+                "confidence": 100,
+                "recentAverage": 52,
+                "historicalAverage": 50.67
+            },
+            "so2": {
+                "direction": "decreasing",
+                "changePercent": -16.19,
+                "magnitude": "moderate",
+                "confidence": 100,
+                "recentAverage": 2.93,
+                "historicalAverage": 3.5
+            },
+            "temperature": {
+                "direction": "stable",
+                "changePercent": 1.74,
+                "magnitude": "minimal",
+                "confidence": 100,
+                "recentAverage": 23.43,
+                "historicalAverage": 23.03
+            },
+            "humidity": {
+                "direction": "stable",
+                "changePercent": -0.22,
+                "magnitude": "minimal",
+                "confidence": 100,
+                "recentAverage": 45.87,
+                "historicalAverage": 45.97
+            },
+            "pressure": {
+                "direction": "stable",
+                "changePercent": 0.47,
+                "magnitude": "minimal",
+                "confidence": 100,
+                "recentAverage": 1024.39,
+                "historicalAverage": 1019.6
+            },
+            "voc": {
+                "direction": "increasing",
+                "changePercent": 38.28,
+                "magnitude": "significant",
+                "confidence": 100,
+                "recentAverage": 59,
+                "historicalAverage": 42.67
+            },
+            "noise": {
+                "direction": "decreasing",
+                "changePercent": -6.94,
+                "magnitude": "minimal",
+                "confidence": 100,
+                "recentAverage": 62.13,
+                "historicalAverage": 66.77
+            },
+            "waterLevel": {
+                "direction": "stable",
+                "changePercent": 0,
+                "magnitude": "minimal",
+                "confidence": 100,
+                "recentAverage": 0,
+                "historicalAverage": 0
+            },
+            "aqi": {
+                "direction": "increasing",
+                "changePercent": 5.56,
+                "magnitude": "minimal",
+                "confidence": 100,
+                "recentAverage": 57,
+                "historicalAverage": 54
+            },
+            "heatIndex": {
+                "direction": "stable",
+                "changePercent": 1.74,
+                "magnitude": "minimal",
+                "confidence": 100,
+                "recentAverage": 23.43,
+                "historicalAverage": 23.03
+            },
+            "dewPoint": {
+                "direction": "stable",
+                "changePercent": 2.81,
+                "magnitude": "minimal",
+                "confidence": 100,
+                "recentAverage": 10.97,
+                "historicalAverage": 10.67
+            }
+        },
+        "healthIndex": {
+            "score": 84,
+            "category": "Good",
+            "primaryConcerns": [],
+            "contributingFactors": [
+                {
+                    "metric": "pm25",
+                    "value": 14.4,
+                    "score": 65,
+                    "weight": 0.25,
+                    "contribution": 16.25
+                },
+                {
+                    "metric": "pm10",
+                    "value": 28,
+                    "score": 65,
+                    "weight": 0.15,
+                    "contribution": 9.75
+                },
+                {
+                    "metric": "co2",
+                    "value": 436,
+                    "score": 85,
+                    "weight": 0.15,
+                    "contribution": 12.75
+                },
+                {
+                    "metric": "co",
+                    "value": 0.11,
+                    "score": 100,
+                    "weight": 0.15,
+                    "contribution": 15
+                },
+                {
+                    "metric": "no2",
+                    "value": 17.8,
+                    "score": 100,
+                    "weight": 0.1,
+                    "contribution": 10
+                },
+                {
+                    "metric": "o3",
+                    "value": 56,
+                    "score": 100,
+                    "weight": 0.1,
+                    "contribution": 10
+                },
+                {
+                    "metric": "voc",
+                    "value": 59,
+                    "score": 100,
+                    "weight": 0.1,
+                    "contribution": 10
+                }
+            ],
+            "recommendations": []
+        },
+        "environmentalIndex": {
+            "score": 25,
+            "category": "poor",
+            "factors": [
+                {
+                    "metric": "temperature",
+                    "value": 23.7,
+                    "status": "optimal",
+                    "optimalRange": [
+                        20,
+                        24
+                    ],
+                    "acceptableRange": [
+                        18,
+                        26
+                    ]
+                },
+                {
+                    "metric": "humidity",
+                    "value": 38,
+                    "status": "acceptable",
+                    "optimalRange": [
+                        40,
+                        60
+                    ],
+                    "acceptableRange": [
+                        30,
+                        70
+                    ]
+                },
+                {
+                    "metric": "co2",
+                    "value": 436,
+                    "status": "optimal",
+                    "optimalRange": [
+                        400,
+                        800
+                    ],
+                    "acceptableRange": [
+                        400,
+                        1000
+                    ]
+                },
+                {
+                    "metric": "noise",
+                    "value": 55.4,
+                    "status": "poor",
+                    "optimalRange": [
+                        30,
+                        45
+                    ],
+                    "acceptableRange": [
+                        25,
+                        55
+                    ]
+                }
+            ]
+        },
+        "riskAssessment": {
+            "level": "low",
+            "score": 1,
+            "factors": [
+                {
+                    "metric": "pm25",
+                    "value": 14.4,
+                    "riskLevel": "low",
+                    "threshold": "moderate"
+                },
+                {
+                    "metric": "pm10",
+                    "value": 28,
+                    "riskLevel": "low",
+                    "threshold": "moderate"
+                },
+                {
+                    "metric": "co2",
+                    "value": 436,
+                    "riskLevel": "low",
+                    "threshold": "moderate"
+                },
+                {
+                    "metric": "co",
+                    "value": 0.11,
+                    "riskLevel": "low",
+                    "threshold": "moderate"
+                },
+                {
+                    "metric": "no2",
+                    "value": 17.8,
+                    "riskLevel": "low",
+                    "threshold": "moderate"
+                },
+                {
+                    "metric": "o3",
+                    "value": 56,
+                    "riskLevel": "low",
+                    "threshold": "moderate"
+                },
+                {
+                    "metric": "voc",
+                    "value": 59,
+                    "riskLevel": "low",
+                    "threshold": "moderate"
+                }
+            ],
+            "immediateActions": []
+        },
+        "movingAverages": {
+            "pm25": {
+                "average": 16.27,
+                "minimum": 12.4,
+                "maximum": 19.3,
+                "latest": 14.4,
+                "sampleCount": 20,
+                "trend": "below_average"
+            },
+            "pm10": {
+                "average": 27.32,
+                "minimum": 19.9,
+                "maximum": 35,
+                "latest": 28,
+                "sampleCount": 20,
+                "trend": "above_average"
+            },
+            "co2": {
+                "average": 424.2,
+                "minimum": 403,
+                "maximum": 439,
+                "latest": 436,
+                "sampleCount": 20,
+                "trend": "above_average"
+            },
+            "co": {
+                "average": 0.34,
+                "minimum": 0.11,
+                "maximum": 0.52,
+                "latest": 0.11,
+                "sampleCount": 20,
+                "trend": "below_average"
+            },
+            "no2": {
+                "average": 19.45,
+                "minimum": 15.2,
+                "maximum": 23.7,
+                "latest": 17.8,
+                "sampleCount": 20,
+                "trend": "below_average"
+            },
+            "o3": {
+                "average": 50.93,
+                "minimum": 41,
+                "maximum": 63.9,
+                "latest": 56,
+                "sampleCount": 20,
+                "trend": "above_average"
+            },
+            "so2": {
+                "average": 3.27,
+                "minimum": 2,
+                "maximum": 4.6,
+                "latest": 2.7,
+                "sampleCount": 20,
+                "trend": "below_average"
+            },
+            "temperature": {
+                "average": 23.34,
+                "minimum": 21,
+                "maximum": 26,
+                "latest": 23.7,
+                "sampleCount": 20,
+                "trend": "above_average"
+            },
+            "humidity": {
+                "average": 49.06,
+                "minimum": 38,
+                "maximum": 58.5,
+                "latest": 38,
+                "sampleCount": 20,
+                "trend": "below_average"
+            },
+            "pressure": {
+                "average": 1021.56,
+                "minimum": 1013.92,
+                "maximum": 1033,
+                "latest": 1021.86,
+                "sampleCount": 20,
+                "trend": "above_average"
+            },
+            "voc": {
+                "average": 51.25,
+                "minimum": 30,
+                "maximum": 72,
+                "latest": 59,
+                "sampleCount": 20,
+                "trend": "above_average"
+            },
+            "noise": {
+                "average": 64.52,
+                "minimum": 51.3,
+                "maximum": 73.9,
+                "latest": 55.4,
+                "sampleCount": 20,
+                "trend": "below_average"
+            },
+            "waterLevel": {
+                "average": 0,
+                "minimum": 0,
+                "maximum": 0,
+                "latest": 0,
+                "sampleCount": 20,
+                "trend": "at_average"
+            },
+            "aqi": {
+                "average": 59.75,
+                "minimum": 52,
+                "maximum": 66,
+                "latest": 56,
+                "sampleCount": 20,
+                "trend": "below_average"
+            },
+            "heatIndex": {
+                "average": 23.34,
+                "minimum": 21,
+                "maximum": 26,
+                "latest": 23.7,
+                "sampleCount": 20,
+                "trend": "above_average"
+            },
+            "dewPoint": {
+                "average": 11.92,
+                "minimum": 8,
+                "maximum": 16.8,
+                "latest": 8.5,
+                "sampleCount": 20,
+                "trend": "below_average"
+            }
+        },
+        "dataQualityTrend": {
+            "trend": "stable",
+            "currentScore": 0.89,
+            "averageScore": 0.93,
+            "recentScore": 0.92,
+            "samples": 293
+        },
+        "timestamp": "2025-08-08T10:35:34.330Z",
+        "dataQuality": {
+            "overallScore": 0.89,
+            "category": "good",
+            "factors": [
+                {
+                    "factor": "sensor_aging",
+                    "impact": -0.06493150684931508,
+                    "value": 602
+                },
+                {
+                    "factor": "data_inconsistency",
+                    "impact": -0.050000000000000044,
+                    "details": "Values inconsistent with historical data"
+                }
+            ],
+            "timestamp": "2025-08-08T10:35:34.330Z"
+        },
+        "anomalies": [
+            {
+                "metric": "co",
+                "value": 0.11,
+                "type": "sudden_change",
+                "severity": "medium",
+                "confidence": 0.5822784810126582,
+                "description": "Sudden 58% change from recent readings",
+                "timestamp": "2025-08-08T10:35:34.330Z"
+            }
+        ],
+        "predictions": {
+            "pm25": {
+                "value": 14.43,
+                "confidence": 0.9,
+                "trend": "decreasing",
+                "timeframe": "5-10 minutes"
+            },
+            "pm10": {
+                "value": 27.44,
+                "confidence": 0.9,
+                "trend": "stable",
+                "timeframe": "5-10 minutes"
+            },
+            "co2": {
+                "value": 419.86,
+                "confidence": 0.9,
+                "trend": "decreasing",
+                "timeframe": "5-10 minutes"
+            },
+            "temperature": {
+                "value": 23.62,
+                "confidence": 0.9,
+                "trend": "stable",
+                "timeframe": "5-10 minutes"
+            }
+        },
+        "alerts": [],
+        "recommendations": []
+    },
+    "processing": {
+        "timestamp": "2025-08-08T10:35:34.330Z",
+        "processorVersion": "2.0.0",
+        "qualityScore": 0.89,
+        "anomalyCount": 1,
+        "alertCount": 0
+    },
+    "broadcastAt": "2025-08-08T10:35:34.330Z",
+    "processingTime": 1
+}
