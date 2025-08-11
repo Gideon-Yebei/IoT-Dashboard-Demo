@@ -59,10 +59,10 @@
 <script lang="ts" setup>
   import { onMounted, onUnmounted, reactive, ref, watch } from 'vue'
   import { useTheme } from 'vuetify'
-  import AppFooter from '~/components/AppFooter.vue'
-  import AppHeader from '~/components/AppHeader.vue'
-  import AppNavigation from '~/components/AppNavigation.vue'
-  import { useAppStore } from '~/stores/app'
+  import AppFooter from '@/components/AppFooter.vue'
+  import AppHeader from '@/components/AppHeader.vue'
+  import AppNavigation from '@/components/AppNavigation.vue'
+  import { useAppStore } from '@/stores/app'
 
   const appStore = useAppStore()
   const theme = useTheme()

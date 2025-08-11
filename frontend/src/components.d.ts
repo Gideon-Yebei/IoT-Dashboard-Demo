@@ -12,15 +12,13 @@ declare module 'vue' {
     AppHeader: typeof import('./components/AppHeader.vue')['default']
     AppNavigation: typeof import('./components/AppNavigation.vue')['default']
     AQIGauge: typeof import('./components/AQIGauge.vue')['default']
-    ChartWidget: typeof import('./components/widgets/ChartWidget.vue')['default']
-    DashboardGrid: typeof import('./components/DashboardGrid.vue')['default']
-    DashboardWidget: typeof import('./components/DashboardWidget.vue')['default']
     DeviceMap: typeof import('./components/DeviceMap.vue')['default']
     EnvironmentalPanel: typeof import('./components/EnvironmentalPanel.vue')['default']
-    GaugeWidget: typeof import('./components/widgets/GaugeWidget.vue')['default']
     HealthScore: typeof import('./components/HealthScore.vue')['default']
     RealTimeChart: typeof import('./components/RealTimeChart.vue')['default']
+    RealTimeChartV2: typeof import('./components/RealTimeChartV2.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    Sidebar: typeof import('./components/Sidebar.vue')['default']
   }
 }

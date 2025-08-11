@@ -1,18 +1,16 @@
-import Vue from '@vitejs/plugin-vue'
-import MotionResolver from 'motion-v/resolver'
-import { fileURLToPath, URL } from 'node:url'
 // Plugins
 import AutoImport from 'unplugin-auto-import/vite'
-import Fonts from 'unplugin-fonts/vite'
 import Components from 'unplugin-vue-components/vite'
-import { VueRouterAutoImports } from 'unplugin-vue-router'
+import Fonts from 'unplugin-fonts/vite'
+import Layouts from 'vite-plugin-vue-layouts-next'
+import Vue from '@vitejs/plugin-vue'
 import VueRouter from 'unplugin-vue-router/vite'
+import { VueRouterAutoImports } from 'unplugin-vue-router'
+import Vuetify, { transformAssetUrls } from 'vite-plugin-vuetify'
+
 // Utilities
 import { defineConfig } from 'vite'
-import { VitePWA } from 'vite-plugin-pwa'
-
-import Layouts from 'vite-plugin-vue-layouts-next'
-import Vuetify, { transformAssetUrls } from 'vite-plugin-vuetify'
+import { fileURLToPath, URL } from 'node:url'
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -37,9 +35,6 @@ export default defineConfig({
     }),
     Components({
       dts: 'src/components.d.ts',
-      resolvers: [
-        MotionResolver(),
-      ],
     }),
     Vue({
       template: { transformAssetUrls },
@@ -62,35 +57,6 @@ export default defineConfig({
         ],
       },
     }),
-    VitePWA({
-      registerType: 'autoUpdate',
-      injectRegister: false,
-
-      pwaAssets: {
-        disabled: false,
-        config: true,
-      },
-
-      manifest: {
-        name: 'vite-project',
-        short_name: 'vite-project',
-        description: 'descrioptions',
-        theme_color: '#ffffff',
-      },
-
-      workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
-        cleanupOutdatedCaches: true,
-        clientsClaim: true,
-      },
-
-      devOptions: {
-        enabled: false,
-        navigateFallback: 'index.html',
-        suppressWarnings: true,
-        type: 'module',
-      },
-    }),
   ],
   optimizeDeps: {
     exclude: [
@@ -104,8 +70,8 @@ export default defineConfig({
   define: { 'process.env': {} },
   resolve: {
     alias: {
-      '~': fileURLToPath(new URL('src', import.meta.url)),
-      '@': fileURLToPath(new URL('src', import.meta.url)),      
+      '@': fileURLToPath(new URL('src', import.meta.url)),
+          '~': fileURLToPath(new URL('src', import.meta.url)),
     },
     extensions: [
       '.js',
